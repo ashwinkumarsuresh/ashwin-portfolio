@@ -131,6 +131,14 @@
     "zion": {
       "name": "Zion",
       "state": "UT"
+    },
+    "big-bend": {
+      "name": "Big Bend",
+      "state": "TX"
+    },
+    "chiricahua": {
+      "name": "Chiricahua",
+      "state": "AZ"
     }
   },
   "earlier": [
@@ -226,6 +234,79 @@
     }
   ],
   "trips": [
+    {
+      "id": "big-bend-thanksgiving-2026",
+      "year": 2026,
+      "name": "Big Bend Thanksgiving road trip",
+      "start": "2026-11",
+      "end": "2026-11",
+      "kind": "road-trip",
+      "places": [
+        "Big Bend, TX",
+        "Terlingua, TX",
+        "Tucson, AZ",
+        "Chiricahua, AZ",
+        "White Sands, NM",
+        "Las Cruces, NM",
+        "Phoenix, AZ"
+      ],
+      "states": [
+        "AZ",
+        "NM",
+        "TX"
+      ],
+      "parks": [
+        "big-bend",
+        "chiricahua",
+        "white-sands"
+      ],
+      "pin": {
+        "lat": 29.25,
+        "lng": -103.25
+      },
+      "route": [
+        {
+          "name": "Los Angeles",
+          "lat": 34.05,
+          "lng": -118.24
+        },
+        {
+          "name": "Tucson",
+          "lat": 32.22,
+          "lng": -110.97
+        },
+        {
+          "name": "Chiricahua National Park",
+          "lat": 32.01,
+          "lng": -109.36
+        },
+        {
+          "name": "Big Bend National Park",
+          "lat": 29.25,
+          "lng": -103.25
+        },
+        {
+          "name": "White Sands National Park",
+          "lat": 32.78,
+          "lng": -106.17
+        },
+        {
+          "name": "Las Cruces",
+          "lat": 32.3,
+          "lng": -106.8
+        },
+        {
+          "name": "Phoenix",
+          "lat": 33.45,
+          "lng": -112.07
+        },
+        {
+          "name": "Los Angeles",
+          "lat": 34.05,
+          "lng": -118.24
+        }
+      ]
+    },
     {
       "id": "mesa-verde-2026",
       "year": 2026,
@@ -774,7 +855,8 @@
         "carlsbad-caverns",
         "guadalupe-mountains",
         "white-sands",
-        "saguaro"
+        "saguaro",
+        "chiricahua"
       ],
       "pin": {
         "lat": 32.78,
