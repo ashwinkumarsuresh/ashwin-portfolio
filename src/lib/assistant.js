@@ -1,6 +1,6 @@
 import { getAI, getGenerativeModel, AgentPlatformBackend } from 'firebase/ai';
 import { getFirebaseApp } from './firebase';
-import { experiences, toolbox, selectedWork } from '../data/profile';
+import { dineBrands, earlierExperience, education, toolbox, featuredWork, moreWork } from '../data/profile';
 
 // The chat assistant: Gemini through Firebase AI Logic on the Agent Platform
 // (formerly Vertex AI) backend, called straight from the browser. Firebase
@@ -10,10 +10,15 @@ export const MODEL = 'gemini-3.5-flash-lite';
 const MAX_HISTORY_MESSAGES = 20;
 
 export function buildSystemInstruction() {
-    const roles = experiences
-        .map((e) => `- ${e.period}: ${e.role}, ${e.company}. ${e.description}`)
-        .join('\n');
-    const work = selectedWork.map((w) => `- ${w.body} (${w.metric})`).join('\n');
+    const roles = [
+        ...dineBrands.roles.map((r) => `- ${r.period}: ${r.role}, ${dineBrands.company}.`),
+        ...earlierExperience.map((e) => `- ${e.period}: ${e.role}, ${e.company}.`),
+        `- ${education.period}: ${education.degree}, ${education.school}.`,
+    ].join('\n');
+    const work = [
+        ...featuredWork.map((w) => `- ${w.title}${w.year ? ` (${w.year})` : ''}: ${w.summary} ${w.story}`),
+        ...moreWork.map((w) => `- ${w.title}: ${w.body} (${w.metric})`),
+    ].join('\n');
     const tools = toolbox.map(([label, items]) => `- ${label}: ${items}`).join('\n');
     return `You are the AI assistant on Ashwin Kumar Suresh's portfolio site. Visitors are mostly recruiters, hiring managers and engineers.
 
@@ -21,16 +26,18 @@ Answer questions about Ashwin's experience, projects and skills using ONLY the f
 
 Summary: Senior Manager, AI and BI Architecture, with 16 years in data. Current focus: cutting software spend with gen AI by finding paid applications that can be rebuilt in-house, then proposing and building the replacements. Enterprise data architect turned AI builder. Led the data platform behind a 2024 CIO 100 Award and engineered a recommendation engine driving a 1-2% site-wide sales lift. Also ships production GenAI applications, including Menu Without Borders, an automated pipeline processing thousands of international menu items a day.
 
+In Ashwin's own words, about ${dineBrands.company}: ${dineBrands.story.join(' ')}
+
 Experience:
 ${roles}
 
-Selected work:
+Selected work (written in Ashwin's first person; "I" is Ashwin, not you):
 ${work}
 
 Toolbox:
 ${tools}
 
-About this assistant: it runs on Gemini through Firebase AI Logic, called directly from the site and protected by Firebase App Check.`;
+About this assistant: it runs on Gemini through Firebase AI Logic, called directly from the site and protected by Firebase App Check. An earlier version, until November 2026, was a RAG agent on FastAPI, Cloud Run and Firestore vector search.`;
 }
 
 // Chat UI messages -> Gemini history. Drops the canned welcome and error

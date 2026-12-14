@@ -120,17 +120,17 @@ const ChatPanel = ({ isOpen, onClose }) => {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 20, scale: 0.97 }}
                     transition={{ duration: 0.2 }}
-                    className="mb-4 w-[400px] h-[600px] max-w-[calc(100vw-2rem)] max-h-[calc(100vh-8rem)] bg-paper border border-ink shadow-[4px_4px_0_#ded8cc] flex flex-col overflow-hidden"
+                    className="mb-4 w-[400px] h-[600px] max-w-[calc(100vw-2rem)] max-h-[calc(100vh-8rem)] bg-paper border border-ink shadow-[4px_4px_0_#d0cbbd] flex flex-col overflow-hidden"
                 >
                     {/* Header */}
                     <div className="p-4 flex items-center justify-between border-b border-ink bg-paper">
                         <div className="flex items-center gap-3">
                             <div className="w-9 h-9 border border-ink flex items-center justify-center">
-                                <MessageCircle className="w-4 h-4 text-ochre" />
+                                <MessageCircle className="w-4 h-4 text-rust" />
                             </div>
                             <div>
                                 <h3 className="font-display font-semibold text-[15px]">Ashwin&rsquo;s AI Assistant</h3>
-                                <p className="font-mono text-[10px] text-ink-soft uppercase tracking-wide">The system from the case study</p>
+                                <p className="font-sans text-xs text-ink-soft">Answers from this site’s own facts</p>
                             </div>
                         </div>
                         <button
@@ -156,12 +156,12 @@ const ChatPanel = ({ isOpen, onClose }) => {
                                     className={`max-w-[85%] px-3.5 py-2 text-sm border ${message.sender === 'user'
                                         ? 'bg-ink text-paper border-ink'
                                         : message.isError
-                                            ? 'bg-paper text-ochre border-ochre'
+                                            ? 'bg-paper text-rust border-rust'
                                             : 'bg-white text-ink border-rule-soft'
                                         }`}
                                 >
                                     {message.sender === 'bot' ? (
-                                        <div className="prose prose-sm max-w-none prose-p:my-1 prose-ul:my-1 prose-li:my-0 prose-strong:text-ochre text-ink">
+                                        <div className="prose prose-sm max-w-none prose-p:my-1 prose-ul:my-1 prose-li:my-0 prose-strong:text-rust text-ink">
                                             <ReactMarkdown>{message.text}</ReactMarkdown>
                                         </div>
                                     ) : (
@@ -175,7 +175,7 @@ const ChatPanel = ({ isOpen, onClose }) => {
                             <div className="flex justify-start">
                                 <div className="bg-white border border-rule-soft text-ink-soft px-3.5 py-2 flex items-center gap-2">
                                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                    <span className="font-mono text-[11px] uppercase tracking-wide">Thinking…</span>
+                                    <span className="font-sans text-[13px]">Thinking…</span>
                                 </div>
                             </div>
                         )}
@@ -192,7 +192,7 @@ const ChatPanel = ({ isOpen, onClose }) => {
                                 onChange={(e) => setInputMessage(e.target.value)}
                                 onKeyPress={handleKeyPress}
                                 placeholder="Ask about the work above…"
-                                className="flex-1 bg-white border border-rule-soft text-ink px-3.5 py-2 text-sm focus:outline-none focus:border-ochre"
+                                className="flex-1 bg-white border border-rule-soft text-ink px-3.5 py-2 text-sm focus:outline-none focus:border-rust"
                                 disabled={isLoading}
                             />
                             <button

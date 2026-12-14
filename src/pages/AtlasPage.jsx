@@ -15,7 +15,7 @@ import {
 } from '../lib/atlas';
 
 // Travel atlas: the family's trips since 2021 on one page, in the site's
-// editorial style (paper, ink rules, mono labels, one ochre accent).
+// editorial style (paper, ink rules, mono labels, one rust accent).
 // Data is hand-kept in src/data/trips.json: places, months and parks only —
 // never costs, stays, addresses or booking details.
 const { trips, parks } = data;
@@ -38,7 +38,7 @@ const ParkChips = ({ ids }) =>
             {ids.map((id) => (
                 <li
                     key={id}
-                    className="font-mono text-[10px] tracking-[0.08em] uppercase text-ochre border border-ochre/40 px-1.5 py-0.5"
+                    className="font-mono text-[10px] tracking-[0.08em] uppercase text-rust border border-rust/40 px-1.5 py-0.5"
                 >
                     {parks[id]?.name ?? id}
                 </li>
@@ -52,7 +52,7 @@ const TripEntry = ({ trip, highlighted }) => {
         <li
             id={`trip-${trip.id}`}
             className={`scroll-mt-24 grid grid-cols-[4.5rem_1fr] md:grid-cols-[6rem_1fr] gap-x-4 py-4 border-b border-rule-soft pl-3 -ml-3 border-l-2 transition-colors ${
-                highlighted ? 'border-l-ochre bg-ochre/[0.06]' : 'border-l-transparent'
+                highlighted ? 'border-l-rust bg-rust/[0.06]' : 'border-l-transparent'
             }`}
         >
             <span className="font-mono text-[11px] text-ink-soft pt-1.5">{month ?? (trip.year === null ? '' : trip.year)}</span>
@@ -69,11 +69,11 @@ const TripEntry = ({ trip, highlighted }) => {
 
 const ParkStamp = ({ park, index }) => (
     <li
-        className="aspect-square rounded-full border-2 border-ochre/80 p-1"
+        className="aspect-square rounded-full border-2 border-rust/80 p-1"
         style={{ transform: `rotate(${[-4, 3, -2, 5, -3, 2][index % 6]}deg)` }}
     >
-        <div className="h-full w-full rounded-full border border-dashed border-ochre/50 flex flex-col items-center justify-center text-center px-2">
-            <span className="font-mono text-[9px] tracking-[0.14em] uppercase text-ochre">{park.state}</span>
+        <div className="h-full w-full rounded-full border border-dashed border-rust/50 flex flex-col items-center justify-center text-center px-2">
+            <span className="font-mono text-[9px] tracking-[0.14em] uppercase text-rust">{park.state}</span>
             <span className="font-display font-semibold text-[12px] sm:text-sm leading-tight text-ink my-1">
                 {park.name}
             </span>
@@ -117,7 +117,7 @@ const AtlasPage = () => {
 
     return (
         <div className="pt-16 md:pt-24 pb-6">
-            <div className="max-w-[1080px] mx-auto px-6">
+            <div className="wrap">
                 {/* 1. Map first: it is the picture of where we have been. Filters sit under it. */}
                 <section aria-label="Map of trips" className="masthead-settle">
                     <div className="-mx-6 md:mx-0 border-b md:border-t border-ink pb-3 md:pt-4">
@@ -158,7 +158,7 @@ const AtlasPage = () => {
                                 <button
                                     type="button"
                                     onClick={() => setSelectedKey(null)}
-                                    className="font-mono text-[11px] tracking-[0.1em] uppercase text-ink-soft hover:text-ochre"
+                                    className="font-mono text-[11px] tracking-[0.1em] uppercase text-ink-soft hover:text-rust"
                                 >
                                     Close
                                 </button>
@@ -166,7 +166,7 @@ const AtlasPage = () => {
                             <ul className="mt-2">
                                 {selected.trips.map((t) => (
                                     <li key={t.id} className="py-2 border-t border-rule-soft first:border-t-0">
-                                        <a href={`#trip-${t.id}`} className="hover:text-ochre transition-colors">
+                                        <a href={`#trip-${t.id}`} className="hover:text-rust transition-colors">
                                             <span className="font-mono text-[11px] text-ink-soft mr-3">
                                                 {monthLabel(t) ? `${monthLabel(t)} ${t.year}` : yearLabel(t.year)}
                                             </span>
@@ -182,13 +182,13 @@ const AtlasPage = () => {
 
                 {/* 2. Title and counts */}
                 <header className="mt-10 md:mt-12">
-                    <p className="font-mono text-[11px] tracking-[0.18em] uppercase text-ochre">
+                    <p className="font-mono text-[11px] tracking-[0.18em] uppercase text-rust">
                         Off the clock · {stats.firstYear}–{stats.lastYear}
                     </p>
                     <h1 className="font-display font-semibold text-[clamp(3rem,8vw,5.5rem)] leading-[0.98] tracking-tight mt-5 mb-4">
                         Travel atlas
                     </h1>
-                    <hr className="w-24 border-0 border-t-[3px] border-ochre mb-6" />
+                    <hr className="w-24 border-0 border-t-[3px] border-rust mb-6" />
                     <p className="text-xl md:text-[21px] leading-relaxed max-w-[600px] text-ink/85">
                         {stats.trips} trips since {stats.firstYear}, {stats.parks} national parks,{' '}
                         {stats.states} states.

@@ -1,39 +1,31 @@
 // Site content shared by the page sections and the chat assistant, so the
 // assistant answers from exactly what the page says.
 
-export const experiences = [
-    {
-        role: 'Senior Manager — AI and BI Architecture',
-        company: 'Dine Brands Global',
-        period: '2016 — NOW',
-        description:
-            'Leads AI and BI architecture across Applebee’s and IHOP: the AI Innovation Foundry, recommendation engine, customer data platform, and the Teradata-to-Redshift / MicroStrategy ONE cloud transformation.',
-    },
-    {
-        role: 'BI Developer',
-        company: 'Peak Performance Marketing Solutions',
-        period: '2015 — 2016',
-        description: 'Business intelligence for marketing performance optimization.',
-    },
-    {
-        role: 'BI Analyst',
-        company: 'Systech Solutions Inc',
-        period: '2014 — 2015',
-        description: 'Data trend analysis and BI reporting tooling.',
-    },
-    {
-        role: 'Developer',
-        company: 'Systech Solutions Pvt Ltd',
-        period: '2010 — 2014',
-        description: 'Software development and data engineering foundations.',
-    },
-    {
-        role: 'B.E., Electronics and Control Engineering',
-        company: 'Sathyabama University',
-        period: '2009',
-        description: 'Engineering principles and control systems.',
-    },
+export const dineBrands = {
+    company: 'Dine Brands Global',
+    period: '2016–present',
+    story: [
+        'I joined Dine Brands as a senior software engineer. Today I lead teams across the US and India, working with restaurant operators to decide where AI can make a difference.',
+        'Through our AI Innovation Foundry, we shipped or enabled 15 initiatives and stopped four. My work spans hiring, mentoring, technology selection and annual planning.',
+    ],
+    roles: [
+        { role: 'Senior Manager, AI & BI Architecture', period: '2025–present' },
+        { role: 'BI Architect', period: '2021–2025' },
+        { role: 'Senior Software Engineer', period: '2016–2021' },
+    ],
+};
+
+export const earlierExperience = [
+    { role: 'BI Developer', company: 'Peak Performance Marketing Solutions', period: '2015–2016' },
+    { role: 'BI Analyst', company: 'Systech Solutions Inc', period: '2014–2015' },
+    { role: 'Developer', company: 'Systech Solutions Pvt Ltd', period: '2010–2014' },
 ];
+
+export const education = {
+    degree: 'B.E., Electronics and Control Engineering',
+    school: 'Sathyabama University',
+    period: '2009',
+};
 
 export const toolbox = [
     ['Generative AI', 'Amazon Bedrock, Q Business, Copilot Studio'],
@@ -45,35 +37,56 @@ export const toolbox = [
     ['Warehouses', 'Redshift, BigQuery, Teradata, SQL Server'],
 ];
 
-export const selectedWork = [
+// The three projects that open the page. Each has an interactive example in
+// ProjectDialog, keyed by id; the example's data is synthetic and lives there,
+// not here, so the assistant never repeats it as fact.
+export const featuredWork = [
     {
-        num: '01',
-        body: 'AI Innovation Foundry — virtual lab incubating GenAI solutions with AWS, GCP, and Microsoft Azure. Gen AI ordering and culinary assistants among the deliveries.',
-        metric: '15 SHIPPED OR ENABLED · 4 STOPPED',
+        id: 'gm-portal',
+        category: 'Restaurant operations',
+        year: '2026',
+        title: 'AI-first GM portal',
+        summary:
+            'One place for general managers to review performance, understand guest feedback and decide what to do next.',
+        story: 'I built a portal that brings operating metrics, sales, demand forecasts and guest feedback into one workspace. The portal summarizes guest comments and recommends actions. Managers can open the report behind each alert before deciding what to do.',
     },
     {
-        num: '02',
-        body: 'Recommendation engine across brands — architecture, rollout, measurement. Winner of the 2024 CIO 100 Award.',
-        metric: '+1–2% SITE SALES',
+        id: 'demand-forecasting',
+        category: 'Labor planning',
+        year: '2026',
+        title: 'Demand forecasting',
+        summary:
+            'Sales forecasts by restaurant, hour, daypart, ordering channel and day help managers plan staffing around the rush.',
+        story: 'A daily sales total can hide a busy hour. I trained custom models in Amazon SageMaker to forecast sales for individual restaurants. SageMaker Feature Store supports the offline features used in training.',
     },
     {
-        num: '03',
-        body: 'Cloud transformation — on-premise DW, ETL, and BI migrated to a fully cloud ecosystem on AWS and GCP.',
-        metric: '100% CLOUD',
+        id: 'menu-recommendations',
+        category: 'Personalization',
+        title: 'Menu recommendations',
+        summary: 'I engineered a cross-brand recommendation system that lifted sitewide sales by 1–2%.',
+        story: 'My role covered architecture, rollout and measurement. I also led the data platform behind the work recognized by a 2024 CIO 100 Award.',
+    },
+];
+
+export const moreWork = [
+    {
+        title: 'Menu Without Borders',
+        body: 'A daily Amazon Bedrock pipeline translates and matches international menu items, from local languages and POS codes, to their domestic equivalents. People review the matches in a companion app with a full audit trail.',
+        metric: 'Thousands of items a day, unattended',
     },
     {
-        num: '04',
-        body: 'Customer data platform unifying website sales, call centers, and surveys into 360-degree customer insight.',
-        metric: 'UNIFIED VIEW',
+        title: 'AI Innovation Foundry',
+        body: 'A virtual lab for trying out generative AI on AWS, Google Cloud and Microsoft Azure. Ordering and culinary assistants are among the deliveries.',
+        metric: '15 shipped or enabled, 4 stopped',
     },
     {
-        num: '05',
-        body: 'Menu Without Borders — GenAI platform for international menu intelligence: a daily Amazon Bedrock pipeline translates and matches menu items from local languages and POS codes to domestic catalog equivalents, paired with a human-in-the-loop review app with full audit trail.',
-        metric: 'THOUSANDS OF ITEMS/DAY, UNATTENDED',
+        title: 'Cloud transformation',
+        body: 'Moved the on-premise data warehouse, ETL and BI to the cloud, including Teradata to Amazon Redshift and the transition to MicroStrategy ONE.',
+        metric: '100% cloud',
     },
     {
-        num: '06',
-        body: 'Demand forecaster for corporate restaurants — custom models trained on SageMaker instances (not out-of-the-box), backed by SageMaker Feature Store, offline today and online-capable.',
-        metric: 'STORE × CHANNEL × DAYPART',
+        title: 'Customer data platform',
+        body: 'Brings website sales, call centers and surveys together into a single picture of each customer.',
+        metric: 'One unified view',
     },
 ];

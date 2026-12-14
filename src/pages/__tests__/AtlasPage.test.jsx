@@ -49,7 +49,7 @@ describe('AtlasPage', () => {
         await user.click(screen.getByRole('button', { name: 'Las Vegas: 3 trips' }));
         const panel = screen.getByRole('heading', { level: 3, name: 'Las Vegas' }).closest('div').parentElement;
         expect(within(panel).getAllByRole('link')).toHaveLength(3);
-        expect(document.getElementById('trip-las-vegas-2024').className).toMatch(/border-l-ochre/);
+        expect(document.getElementById('trip-las-vegas-2024').className).toMatch(/border-l-rust/);
         await user.click(screen.getByRole('button', { name: 'Close' }));
         expect(screen.queryByRole('heading', { level: 3, name: 'Las Vegas' })).toBeNull();
     });
