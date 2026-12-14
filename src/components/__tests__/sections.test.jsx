@@ -8,36 +8,61 @@ import DigitalTwinCaseStudy from '../DigitalTwinCaseStudy';
 import Navbar from '../Navbar';
 import Experience from '../Experience';
 import Footer from '../Footer';
+import { featuredWork } from '../../data/profile';
 
 describe('Hero (masthead)', () => {
-    it('renders kicker, name, and the verifiable dek', () => {
+    it('renders role, name, the owner-written lead and both actions', () => {
         render(<Hero />);
-        expect(screen.getByText(/senior manager · ai & bi architecture/i)).toBeInTheDocument();
+        expect(screen.getByText(/senior manager, ai & bi architecture/i)).toBeInTheDocument();
         expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Ashwin Kumar\s*Suresh/);
         expect(screen.getByText(/fastest payback from gen AI/)).toBeInTheDocument();
-        expect(screen.getByText(/1–2% site-wide sales lift/)).toBeInTheDocument();
-        expect(screen.getByText(/Menu Without Borders/)).toBeInTheDocument();
+        expect(screen.getByText(/2024 CIO 100 Award/)).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: /view my work/i })).toHaveAttribute('href', '#projects');
+        expect(screen.getByRole('link', { name: /get in touch/i })).toHaveAttribute('href', '#contact');
     });
 });
 
 describe('SelectedWork', () => {
-    it('renders all 6 entries in order with their metrics', () => {
+    it('leads with the three featured projects, dated where known, then the rest', () => {
         render(<SelectedWork />);
-        const items = screen.getAllByRole('listitem');
-        expect(items).toHaveLength(6);
-        expect(within(items[0]).getByText(/15 SHIPPED OR ENABLED · 4 STOPPED/)).toBeInTheDocument();
-        expect(within(items[1]).getByText(/\+1–2% SITE SALES/)).toBeInTheDocument();
-        expect(within(items[4]).getByText(/Menu Without Borders/)).toBeInTheDocument();
-        expect(within(items[5]).getByText(/STORE × CHANNEL × DAYPART/)).toBeInTheDocument();
+        const names = screen.getAllByRole('button').map((b) => b.textContent);
+        expect(names).toEqual(['AI-first GM portal', 'Demand forecasting', 'Menu recommendations']);
+        expect(screen.getByText('Restaurant operations · 2026')).toBeInTheDocument();
+        expect(screen.getByText('Labor planning · 2026')).toBeInTheDocument();
+        expect(screen.getByText('Personalization')).toBeInTheDocument();
+        expect(screen.getByText(/15 shipped or enabled, 4 stopped/)).toBeInTheDocument();
+        expect(screen.getByText('Menu Without Borders')).toBeInTheDocument();
+    });
+
+    it('every featured project opens its own example, labelled synthetic, and closes', async () => {
+        const user = userEvent.setup();
+        render(<SelectedWork />);
+        for (const { title } of featuredWork) {
+            await user.click(screen.getByRole('button', { name: title }));
+            const dialog = screen.getByRole('dialog', { name: title });
+            expect(within(dialog).getByText(/synthetic data/i)).toBeInTheDocument();
+            await user.click(within(dialog).getByRole('button', { name: /close case study/i }));
+            expect(screen.queryByRole('dialog')).toBeNull();
+        }
+    });
+
+    it('switching channel updates the forecast', async () => {
+        const user = userEvent.setup();
+        render(<SelectedWork />);
+        await user.click(screen.getByRole('button', { name: 'Demand forecasting' }));
+        expect(screen.getByText(/Peak at 12 pm · \$1,340/)).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Pickup' }));
+        expect(screen.getByRole('button', { name: 'Pickup' })).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.getByText(/Peak at 12 pm · \$480/)).toBeInTheDocument();
     });
 });
 
 describe('DigitalTwinCaseStudy', () => {
-    it('renders the figure with caption and sidenotes', () => {
+    it('shows the first version and the current one', () => {
         render(<DigitalTwinCaseStudy />);
-        expect(screen.getByRole('img', { name: /system architecture of the digital twin/i })).toBeInTheDocument();
-        expect(screen.getByText(/Fig\. 1/)).toBeInTheDocument();
-        expect(screen.getAllByRole('note').length).toBeGreaterThanOrEqual(2);
+        expect(screen.getByRole('img', { name: /diagram of the first version/i })).toBeInTheDocument();
+        expect(screen.getByRole('img', { name: /how the assistant works today/i })).toBeInTheDocument();
+        expect(screen.getByText(/Firebase AI Logic, and the assistant/)).toBeInTheDocument();
     });
 
     it('CTA dispatches open-digital-twin exactly once per click', async () => {
@@ -45,7 +70,7 @@ describe('DigitalTwinCaseStudy', () => {
         const handler = vi.fn();
         window.addEventListener('open-digital-twin', handler);
         render(<DigitalTwinCaseStudy />);
-        await user.click(screen.getByRole('button', { name: /try it/i }));
+        await user.click(screen.getByRole('button', { name: /try the assistant/i }));
         expect(handler).toHaveBeenCalledTimes(1);
         window.removeEventListener('open-digital-twin', handler);
     });
@@ -55,7 +80,7 @@ describe('Navbar', () => {
     it('links match the anchor map and #skills is gone', () => {
         render(<Navbar />);
         const hrefs = screen.getAllByRole('link').map((a) => a.getAttribute('href'));
-        ['#about', '#projects', '#case-study', '#experience', '/atlas', '#contact'].forEach((id) =>
+        ['#about', '/Ashwin-Suresh-Resume.pdf', '#projects', '#case-study', '#experience', '/atlas', '#contact'].forEach((id) =>
             expect(hrefs).toContain(id)
         );
         expect(hrefs).not.toContain('#skills');
@@ -71,9 +96,11 @@ describe('Navbar', () => {
 });
 
 describe('Experience', () => {
-    it('renders merged entries and the typeset toolbox (no icon grid)', () => {
+    it('shows the Dine Brands progression, earlier roles and the toolbox', () => {
         render(<Experience />);
-        expect(screen.getByText(/Senior Manager — AI and BI Architecture/)).toBeInTheDocument();
+        ['Senior Manager, AI & BI Architecture', 'BI Architect', 'Senior Software Engineer', 'BI Developer'].forEach((role) =>
+            expect(screen.getByText(role)).toBeInTheDocument()
+        );
         expect(screen.getByText(/Sathyabama University/)).toBeInTheDocument();
         expect(screen.getByText(/Agent frameworks/)).toBeInTheDocument();
     });

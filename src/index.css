@@ -56,11 +56,34 @@
     @apply bg-paper text-ink font-serif antialiased;
   }
   ::selection {
-    @apply bg-ochre/20 text-ink;
+    @apply bg-rust/20 text-ink;
   }
 }
 
-/* Masthead settle (eng-review decisions 3A/14A): the one animation on the page,
+@layer components {
+  /* One content width for every section, the nav and the atlas. */
+  .wrap {
+    @apply max-w-[1316px] mx-auto px-6 md:px-12;
+  }
+  .headline {
+    @apply font-display text-balance;
+    font-weight: 510;
+    letter-spacing: -0.04em;
+    line-height: 1.04;
+  }
+  .link-underline {
+    @apply underline-offset-[6px] decoration-1 hover:underline;
+  }
+}
+
+@layer base {
+  :focus-visible {
+    outline: 3px solid #854324;
+    outline-offset: 4px;
+  }
+}
+
+/* Masthead settle (eng-review decisions 3A/14A): the one entrance animation,
    CSS-only so framer-motion stays out of page components. */
 @media (prefers-reduced-motion: no-preference) {
   .masthead-settle {

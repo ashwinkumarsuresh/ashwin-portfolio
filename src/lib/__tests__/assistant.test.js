@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { buildSystemInstruction, toChatHistory } from '../assistant';
-import { experiences, selectedWork } from '../../data/profile';
+import { dineBrands, earlierExperience, featuredWork, moreWork } from '../../data/profile';
 
 // The Firebase SDK is never reached by these pure helpers.
 vi.mock('../firebase', () => ({ getFirebaseApp: vi.fn() }));
@@ -8,8 +8,11 @@ vi.mock('../firebase', () => ({ getFirebaseApp: vi.fn() }));
 describe('buildSystemInstruction', () => {
     it('grounds the model in every role and project shown on the page', () => {
         const prompt = buildSystemInstruction();
-        for (const e of experiences) expect(prompt).toContain(e.company);
-        for (const w of selectedWork) expect(prompt).toContain(w.metric);
+        for (const r of dineBrands.roles) expect(prompt).toContain(`${r.period}: ${r.role}`);
+        for (const e of earlierExperience) expect(prompt).toContain(e.company);
+        for (const w of featuredWork) expect(prompt).toContain(w.story);
+        for (const w of moreWork) expect(prompt).toContain(w.metric);
+        expect(prompt).not.toMatch(/undefined|\[object/);
         expect(prompt).toMatch(/ONLY the facts below/);
     });
 });

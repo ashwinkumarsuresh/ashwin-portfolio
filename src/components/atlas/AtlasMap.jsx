@@ -80,20 +80,20 @@ const AtlasMap = ({ pins, routes, visitedStates, selectedKey, onSelect }) => {
                 <path
                     key={s.id}
                     d={path(s)}
-                    fill={visited.has(s.id) ? 'rgba(138, 94, 26, 0.16)' : 'none'}
+                    fill={visited.has(s.id) ? 'rgba(133, 67, 36, 0.14)' : 'none'}
                 >
                     <title>{s.properties.name}</title>
                 </path>
             ))}
-            <path d={borders} fill="none" stroke="#ded8cc" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-            <path d={nation} fill="none" stroke="#5a5650" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+            <path d={borders} fill="none" stroke="#d0cbbd" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+            <path d={nation} fill="none" stroke="#54544e" strokeWidth="1" vectorEffect="non-scaling-stroke" />
 
             {routes.map((t) => (
                 <path
                     key={t.id}
                     d={routePath(t.route)}
                     fill="none"
-                    stroke="#8A5E1A"
+                    stroke="#854324"
                     strokeWidth="1.5"
                     strokeDasharray="5 4"
                     strokeLinejoin="round"
@@ -125,8 +125,8 @@ const AtlasMap = ({ pins, routes, visitedStates, selectedKey, onSelect }) => {
                             cx={x}
                             cy={y}
                             r={selected ? r * 1.5 : r}
-                            fill={selected ? '#8A5E1A' : '#1C1A17'}
-                            stroke="#FAF7F2"
+                            fill={selected ? '#854324' : '#20221F'}
+                            stroke="#FAF7F0"
                             strokeWidth={1.5 / scale}
                         />
                         {n > 1 && (
@@ -135,7 +135,7 @@ const AtlasMap = ({ pins, routes, visitedStates, selectedKey, onSelect }) => {
                                 y={y - r * 1.1}
                                 fontSize={11 / scale}
                                 className="font-mono"
-                                fill="#5a5650"
+                                fill="#54544e"
                                 aria-hidden="true"
                             >
                                 ×{n}

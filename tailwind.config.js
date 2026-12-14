@@ -7,13 +7,15 @@ export default {
   theme: {
     extend: {
       colors: {
-        paper: '#FAF7F2',   // background
-        ink: '#1C1A17',     // text — 16.25:1 on paper
-        ochre: '#8A5E1A',   // single accent — 5.32:1 on paper (WCAG AA for small text; re-verify if changed)
-        'ink-soft': '#5a5650',
-        'rule-soft': '#ded8cc',
+        // Sketchbook palette. Contrast is measured on paper (WCAG AA needs 4.5:1).
+        paper: '#FAF7F0',   // background
+        ink: '#20221F',     // text, 14.98:1
+        rust: '#854324',    // single accent, 6.95:1 (re-verify if changed)
+        'ink-soft': '#54544e', // secondary text, 7.12:1
+        'rule-soft': '#d0cbbd',
       },
       fontFamily: {
+        sans: ['"Helvetica Neue"', 'Arial', 'sans-serif'],
         display: ['Fraunces', 'fraunces-fallback', 'Georgia', 'serif'],
         serif: ['Newsreader', 'newsreader-fallback', 'Georgia', 'serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'Menlo', 'monospace'],

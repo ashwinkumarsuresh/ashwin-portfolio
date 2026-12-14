@@ -21,3 +21,12 @@ afterEach(() => {
 
 // jsdom has no scrollIntoView; ChatPanel calls it after every message render.
 window.HTMLElement.prototype.scrollIntoView = () => {};
+
+// jsdom's <dialog> has no modal methods; ProjectDialog relies on them.
+window.HTMLDialogElement.prototype.showModal ??= function showModal() {
+    this.open = true;
+};
+window.HTMLDialogElement.prototype.close ??= function close() {
+    this.open = false;
+    this.dispatchEvent(new Event('close'));
+};
