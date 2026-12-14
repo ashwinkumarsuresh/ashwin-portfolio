@@ -4,10 +4,13 @@ import { featuredWork, moreWork } from '../data/profile';
 import ProjectArt from './ProjectArt';
 import ProjectDialog from './ProjectDialog';
 
-// Three illustrated projects, each opening an interactive example, then the
+// Illustrated projects, each opening an interactive case study, then the
 // rest of the work as a short typeset list.
 const FeaturedProject = ({ project, onOpen }) => (
-    <li className="group relative border-t border-rule-soft py-7 grid gap-4 md:grid-cols-[22%_1fr] md:gap-[4%] md:items-center">
+    <li
+        id={project.id === 'site-assistant' ? 'case-study' : undefined} // keeps old #case-study links working
+        className="group relative scroll-mt-20 border-t border-rule-soft py-7 grid gap-4 md:grid-cols-[22%_1fr] md:gap-[4%] md:items-center"
+    >
         <div className="overflow-hidden">
             <div className="transition-transform duration-500 motion-safe:group-hover:scale-[1.045]">
                 <ProjectArt id={project.id} />
@@ -52,7 +55,7 @@ const SelectedWork = () => {
             <div className="border-t-[3px] border-double border-ink pt-8 pb-12 md:pb-16">
                 <div className="flex items-baseline justify-between mb-5">
                     <h2 className="headline text-[36px] md:text-[41px]">Selected work</h2>
-                    <p className="hidden md:block font-sans text-sm text-ink-soft">Three interactive case studies</p>
+                    <p className="hidden md:block font-sans text-sm text-ink-soft">Four interactive case studies</p>
                 </div>
                 <ul className="border-b border-rule-soft">
                     {featuredWork.map((p) => (
