@@ -1,6 +1,6 @@
 import React from 'react';
 
-// Line-art plates for the three featured projects, drawn in code so they stay
+// Line-art plates for the featured projects, drawn in code so they stay
 // sharp at any size. Colors are fixed sepia tints of the page palette rather
 // than a CSS filter or blend mode. Purely decorative: the title sits beside them.
 const CREAM = '#f7f2e2';
@@ -96,10 +96,26 @@ const RecommendationArt = () => {
     );
 };
 
+// A question and its answer.
+const AssistantArt = () => (
+    <Plate id="site-assistant" bg={DARK} dot="#c8bda4">
+        <g strokeWidth="1.6" strokeLinejoin="round">
+            <path d="M84 44H262V108H118L98 126V108H84Z" fill="#4a453d" stroke="#c8bda4" />
+            <path d="M158 102H336V186H322V206L300 186H158Z" fill={CREAM} stroke="#c8bda4" />
+        </g>
+        <g strokeWidth="6" strokeLinecap="round" fill="none">
+            <path d="M104 66H226M104 86H142" stroke="#c8bda4" />
+            <path d="M180 126H314M180 146H296" stroke="#45423b" />
+            <path d="M180 166H246" stroke="#854324" />
+        </g>
+    </Plate>
+);
+
 const ART = {
     'gm-portal': PortalArt,
     'demand-forecasting': ForecastArt,
     'menu-recommendations': RecommendationArt,
+    'site-assistant': AssistantArt,
 };
 
 const ProjectArt = ({ id }) => {

@@ -2,7 +2,6 @@ import React, { lazy, Suspense, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import SelectedWork from './components/SelectedWork';
-import DigitalTwinCaseStudy from './components/DigitalTwinCaseStudy';
 import Experience from './components/Experience';
 import Footer from './components/Footer';
 import ChatLauncher from './components/ChatLauncher';
@@ -36,7 +35,6 @@ function App() {
           <>
             <Hero />
             <SelectedWork />
-            <DigitalTwinCaseStudy />
             <Experience />
           </>
         )}

@@ -4,7 +4,6 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Hero from '../Hero';
 import SelectedWork from '../SelectedWork';
-import DigitalTwinCaseStudy from '../DigitalTwinCaseStudy';
 import Navbar from '../Navbar';
 import Experience from '../Experience';
 import Footer from '../Footer';
@@ -23,10 +22,10 @@ describe('Hero (masthead)', () => {
 });
 
 describe('SelectedWork', () => {
-    it('leads with the three featured projects, dated where known, then the rest', () => {
+    it('leads with the featured projects, dated where known, then the rest', () => {
         render(<SelectedWork />);
         const names = screen.getAllByRole('button').map((b) => b.textContent);
-        expect(names).toEqual(['AI-first GM portal', 'Demand forecasting', 'Menu recommendations']);
+        expect(names).toEqual(['AI-first GM portal', 'Demand forecasting', 'Menu recommendations', 'The assistant on this site']);
         expect(screen.getByText('Restaurant operations · 2026')).toBeInTheDocument();
         expect(screen.getByText('Labor planning · 2026')).toBeInTheDocument();
         expect(screen.getByText('Personalization')).toBeInTheDocument();
@@ -34,13 +33,13 @@ describe('SelectedWork', () => {
         expect(screen.getByText('Menu Without Borders')).toBeInTheDocument();
     });
 
-    it('every featured project opens its own example, labelled synthetic, and closes', async () => {
+    it('every featured project opens its own dialog and closes; examples are labelled synthetic', async () => {
         const user = userEvent.setup();
         render(<SelectedWork />);
-        for (const { title } of featuredWork) {
+        for (const { id, title } of featuredWork) {
             await user.click(screen.getByRole('button', { name: title }));
             const dialog = screen.getByRole('dialog', { name: title });
-            expect(within(dialog).getByText(/synthetic data/i)).toBeInTheDocument();
+            if (id !== 'site-assistant') expect(within(dialog).getByText(/synthetic data/i)).toBeInTheDocument();
             await user.click(within(dialog).getByRole('button', { name: /close case study/i }));
             expect(screen.queryByRole('dialog')).toBeNull();
         }
@@ -57,21 +56,29 @@ describe('SelectedWork', () => {
     });
 });
 
-describe('DigitalTwinCaseStudy', () => {
-    it('shows the first version and the current one', () => {
-        render(<DigitalTwinCaseStudy />);
-        expect(screen.getByRole('img', { name: /diagram of the first version/i })).toBeInTheDocument();
+describe('The assistant project', () => {
+    const openProject = async () => {
+        const user = userEvent.setup();
+        render(<SelectedWork />);
+        await user.click(screen.getByRole('button', { name: 'The assistant on this site' }));
+        return user;
+    };
+
+    it('shows the current build, then the first version', async () => {
+        const user = await openProject();
         expect(screen.getByRole('img', { name: /how the assistant works today/i })).toBeInTheDocument();
-        expect(screen.getByText(/Firebase AI Logic, and the assistant/)).toBeInTheDocument();
+        expect(screen.queryByText(/synthetic data/i)).toBeNull();
+        await user.click(screen.getByRole('button', { name: 'First version' }));
+        expect(screen.getByRole('img', { name: /diagram of the first version/i })).toBeInTheDocument();
     });
 
-    it('CTA dispatches open-digital-twin exactly once per click', async () => {
-        const user = userEvent.setup();
+    it('"Try the assistant" closes the dialog and opens the chat once', async () => {
+        const user = await openProject();
         const handler = vi.fn();
         window.addEventListener('open-digital-twin', handler);
-        render(<DigitalTwinCaseStudy />);
         await user.click(screen.getByRole('button', { name: /try the assistant/i }));
         expect(handler).toHaveBeenCalledTimes(1);
+        expect(screen.queryByRole('dialog')).toBeNull();
         window.removeEventListener('open-digital-twin', handler);
     });
 });
@@ -80,7 +87,7 @@ describe('Navbar', () => {
     it('links match the anchor map and #skills is gone', () => {
         render(<Navbar />);
         const hrefs = screen.getAllByRole('link').map((a) => a.getAttribute('href'));
-        ['#about', '/Ashwin-Suresh-Resume.pdf', '#projects', '#case-study', '#experience', '/atlas', '#contact'].forEach((id) =>
+        ['#about', '/Ashwin-Suresh-Resume.pdf', '#projects', '#experience', '/atlas', '#contact'].forEach((id) =>
             expect(hrefs).toContain(id)
         );
         expect(hrefs).not.toContain('#skills');

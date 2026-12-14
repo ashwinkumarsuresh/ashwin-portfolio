@@ -4,7 +4,7 @@ import { MessageCircle, X } from 'lucide-react';
 // Eager launcher + lazy panel (eng-review decisions 6A/14A):
 // the launcher ships in the main bundle so the 'open-digital-twin' CustomEvent
 // always has a listener; the panel (react-markdown, framer-motion) code-splits
-// and loads on first open. Hovering the case-study CTA region prefetches it.
+// and loads on first open. Hovering the launcher prefetches it.
 const ChatPanel = lazy(() => import('./ChatPanel'));
 const prefetchPanel = () => import('./ChatPanel');
 

@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { X } from 'lucide-react';
+import { ArrowUpRight, X } from 'lucide-react';
+import { CurrentArchitecture, FirstArchitecture } from './AssistantFigures';
 
 // Case study dialog with a small interactive example. Native <dialog> gives the
-// focus trap, Escape to close and focus return. Every figure in EXAMPLES is
+// focus trap, Escape to close and focus return. Every number in EXAMPLES is
 // synthetic and labelled so on screen; real claims live in data/profile.js.
 const HOURS = ['10 am', '11 am', '12 pm', '1 pm', '2 pm'];
 
@@ -58,6 +59,16 @@ const EXAMPLES = {
             },
         ],
     },
+    'site-assistant': {
+        label: 'How it is built',
+        takeaway:
+            'The assistant answers from the same file that fills in the sections of this page, so the two can’t drift apart. App Check keeps other clients from using it.',
+        tabs: [
+            { label: 'Today', title: 'The page, a check at the door, and the model', Figure: CurrentArchitecture },
+            { label: 'First version', title: 'Retrieval behind its own backend', Figure: FirstArchitecture },
+        ],
+        action: { label: 'Try the assistant', event: 'open-digital-twin' },
+    },
 };
 
 const money = (v) => `$${v.toLocaleString('en-US')}`;
@@ -93,7 +104,7 @@ const Bars = ({ values }) => {
 const ProjectDialog = ({ project, onClose }) => {
     const ref = useRef(null);
     const [active, setActive] = useState(0);
-    const { tabs, takeaway } = EXAMPLES[project.id];
+    const { label = 'Interactive example · Synthetic data', tabs, takeaway, action } = EXAMPLES[project.id];
     const tab = tabs[active];
 
     useEffect(() => {
@@ -133,7 +144,7 @@ const ProjectDialog = ({ project, onClose }) => {
                 <p className="text-[18px] leading-normal text-ink-soft">{project.story}</p>
 
                 <div className="font-sans my-6 p-4 sm:p-6 border border-rule-soft bg-[#fffdf8]">
-                    <p className="text-[13px] text-ink-soft mb-3">Interactive example · Synthetic data</p>
+                    <p className="text-[13px] text-ink-soft mb-3">{label}</p>
                     <div className="flex gap-4 border-b border-rule-soft mb-5" role="group" aria-label="Example views">
                         {tabs.map((t, i) => (
                             <button
@@ -151,15 +162,26 @@ const ProjectDialog = ({ project, onClose }) => {
                     </div>
                     <div aria-live="polite">
                         <h3 className="text-[19px] font-semibold mb-2">{tab.title}</h3>
-                        {tab.bars ? (
-                            <Bars values={tab.bars} />
-                        ) : (
-                            <p className="text-[15px] leading-relaxed text-ink-soft">{tab.text}</p>
-                        )}
+                        {tab.bars && <Bars values={tab.bars} />}
+                        {tab.text && <p className="text-[15px] leading-relaxed text-ink-soft">{tab.text}</p>}
+                        {tab.Figure && <tab.Figure />}
                     </div>
                 </div>
 
                 <p className="text-[18px] leading-normal text-ink-soft">{takeaway}</p>
+                {action && (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            // Close first: the chat opens under a modal dialog otherwise.
+                            ref.current.close();
+                            window.dispatchEvent(new CustomEvent(action.event));
+                        }}
+                        className="mt-6 inline-flex items-center gap-4 bg-ink text-paper rounded-[2px] font-sans text-[15px] font-medium px-5 md:px-6 py-3.5 hover:bg-rust transition-colors"
+                    >
+                        {action.label} <ArrowUpRight className="w-[18px] h-[18px]" strokeWidth={1.7} aria-hidden="true" />
+                    </button>
+                )}
             </div>
         </dialog>
     );

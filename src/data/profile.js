@@ -37,9 +37,9 @@ export const toolbox = [
     ['Warehouses', 'Redshift, BigQuery, Teradata, SQL Server'],
 ];
 
-// The three projects that open the page. Each has an interactive example in
-// ProjectDialog, keyed by id; the example's data is synthetic and lives there,
-// not here, so the assistant never repeats it as fact.
+// The projects that open the page. Each has an example in ProjectDialog, keyed
+// by id. Example data is synthetic and lives there, not here, so the assistant
+// never repeats it as fact.
 export const featuredWork = [
     {
         id: 'gm-portal',
@@ -65,6 +65,14 @@ export const featuredWork = [
         title: 'Menu recommendations',
         summary: 'I engineered a cross-brand recommendation system that lifted sitewide sales by 1–2%.',
         story: 'My role covered architecture, rollout and measurement. I also led the data platform behind the work recognized by a 2024 CIO 100 Award.',
+    },
+    {
+        id: 'site-assistant',
+        category: 'This website',
+        year: '2026',
+        title: 'The assistant on this site',
+        summary: 'An AI assistant that answers questions about my work, using only the facts on this page.',
+        story: 'The first version was a retrieval system: a FastAPI service on Cloud Run searched my résumé and project notes in Firestore, then handed what it found to Gemini. Everything it needs to know fits on this page, so I took the backend out. The browser now calls Gemini through Firebase AI Logic.',
     },
 ];
 

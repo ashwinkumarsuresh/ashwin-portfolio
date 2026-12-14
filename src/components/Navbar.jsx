@@ -4,7 +4,6 @@ import { Download, Menu, X } from 'lucide-react';
 // Sketchbook navbar: serif wordmark, plain sans links, résumé download.
 const links = [
     { name: 'Work', href: '#projects' },
-    { name: 'AI assistant', href: '#case-study' },
     { name: 'Experience', href: '#experience' },
     { name: 'Atlas', href: '/atlas' },
     { name: 'Contact', href: '#contact' },
