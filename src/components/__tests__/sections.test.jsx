@@ -132,6 +132,12 @@ describe('Navbar', () => {
             ['Contact', '#contact'],
         ]);
     });
+
+    it('shows the logo beside the name without changing what screen readers hear', () => {
+        render(<Navbar />);
+        const home = screen.getByRole('link', { name: 'Ashwin Kumar Suresh' });
+        expect(home.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    });
 });
 
 describe('Experience', () => {

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import data from '../data/trips.json';
+import Logo from '../components/Logo';
 import AtlasMap from '../components/atlas/AtlasMap';
 import NumberBars from '../components/NumberBars';
 import ViewTabs from '../components/ViewTabs';
@@ -97,7 +98,8 @@ const AtlasPage = () => {
         <>
             <header className="bg-ink text-white">
                 <nav aria-label="Main" className="wrap py-4 flex flex-wrap items-center justify-between gap-x-8 text-[17px] font-medium">
-                    <a href="/" className="py-[9px] text-[19px] font-bold">
+                    <a href="/" className="py-[9px] flex items-center gap-3 text-[19px] font-bold">
+                        <Logo className="h-[18px] w-auto shrink-0" />
                         Ashwin Kumar Suresh
                     </a>
                     <a href="/" className="link !font-medium py-[9px]">

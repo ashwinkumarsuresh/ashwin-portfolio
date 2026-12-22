@@ -1,4 +1,5 @@
 import React from 'react';
+import Logo from './Logo';
 
 const links = [
     { name: 'Work', href: '#projects' },
@@ -14,7 +15,8 @@ const Navbar = () => (
         aria-label="Main"
         className="wrap py-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-0.5 text-[clamp(15px,3.8vw,17px)] font-medium"
     >
-        <a href="#about" className="py-[9px] text-[19px] font-bold">
+        <a href="#about" className="py-[9px] flex items-center gap-3 text-[19px] font-bold">
+            <Logo className="h-[18px] w-auto shrink-0" />
             Ashwin Kumar Suresh
         </a>
         <div className="flex flex-wrap gap-x-[clamp(12px,1.9vw,26px)]">
