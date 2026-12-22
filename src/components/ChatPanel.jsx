@@ -60,7 +60,9 @@ const ChatPanel = ({ isOpen, onClose }) => {
     const [inputMessage, setInputMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const messagesEndRef = useRef(null);
+    const listRef = useRef(null);
     const isOpenRef = useRef(isOpen);
+    const chatRef = useRef(0); // goes up when the chat is cleared
 
     useEffect(() => {
         isOpenRef.current = isOpen;
@@ -84,6 +86,16 @@ const ChatPanel = ({ isOpen, onClose }) => {
         });
     };
 
+    // Starts over. A reply still on its way belongs to the old chat and is dropped.
+    const clearChat = () => {
+        chatRef.current += 1;
+        localStorage.removeItem('chat_messages');
+        setMessages([welcome()]);
+        setIsLoading(false);
+        // The button is about to go. Not the text box: that opens the keyboard on phones.
+        listRef.current?.focus();
+    };
+
     const sendMessage = async (message = inputMessage) => {
         const text = message.trim();
         if (!text || isLoading) return;
@@ -95,6 +107,7 @@ const ChatPanel = ({ isOpen, onClose }) => {
             timestamp: new Date().toISOString(),
         };
 
+        const chat = chatRef.current;
         const priorMessages = messages;
         const updatedMessages = [...priorMessages, userMessage];
         setMessages(updatedMessages);
@@ -103,7 +116,7 @@ const ChatPanel = ({ isOpen, onClose }) => {
         setIsLoading(true);
 
         let botMessage;
-        for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+        for (let attempt = 0; attempt <= MAX_RETRIES && chat === chatRef.current; attempt++) {
             try {
                 const reply = await askAssistant(priorMessages, text);
                 botMessage = {
@@ -122,6 +135,8 @@ const ChatPanel = ({ isOpen, onClose }) => {
                 }
             }
         }
+
+        if (chat !== chatRef.current) return;
 
         if (!botMessage) {
             botMessage = {
@@ -166,25 +181,38 @@ const ChatPanel = ({ isOpen, onClose }) => {
                     {/* Header */}
                     <div className="p-4 flex items-center justify-between bg-ink text-white">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-sun text-ink flex items-center justify-center">
+                            {/* No room for it on phones, next to the buttons. */}
+                            <div className="hidden sm:flex w-10 h-10 shrink-0 bg-sun text-ink items-center justify-center">
                                 <MessageCircle className="w-5 h-5" />
                             </div>
                             <div>
                                 <h3 className="font-bold text-[17px] leading-tight">Ashwin&rsquo;s AI Assistant</h3>
-                                <p className="text-sm text-lilac">Answers from this site’s own facts</p>
+                                <p className="text-[13px] sm:text-sm text-lilac">Answers from this site’s own facts</p>
                             </div>
                         </div>
-                        <button
-                            onClick={onClose}
-                            className="p-2 -mr-2 text-white hover:text-sun transition-colors"
-                            aria-label="Close chat"
-                        >
-                            <X className="w-5 h-5" />
-                        </button>
+                        <div className="flex items-center shrink-0">
+                            {messages.some((m) => m.sender === 'user') && (
+                                <button
+                                    type="button"
+                                    onClick={clearChat}
+                                    className="p-2 text-base font-semibold text-white underline underline-offset-4 hover:text-sun transition-colors"
+                                    aria-label="Clear chat"
+                                >
+                                    Clear
+                                </button>
+                            )}
+                            <button
+                                onClick={onClose}
+                                className="p-2 -mr-2 text-white hover:text-sun transition-colors"
+                                aria-label="Close chat"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
                     </div>
 
                     {/* Messages */}
-                    <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                    <div ref={listRef} tabIndex={-1} className="flex-1 overflow-y-auto p-4 space-y-3 focus:outline-none">
                         {messages.map((message) => (
                             <motion.div
                                 key={message.id}
