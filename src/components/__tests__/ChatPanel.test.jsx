@@ -4,7 +4,7 @@
 // src/lib/__tests__/assistant.test.js.
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ChatPanel from '../ChatPanel';
 import { askAssistant } from '../../lib/assistant';
@@ -162,6 +162,47 @@ describe('ChatPanel (regression guard)', () => {
         expect(screen.getByText('Nothing is sent until you send it.')).toBeInTheDocument();
         const stored = JSON.parse(localStorage.getItem('chat_messages'));
         expect(stored.at(-1).actions[0].body).toBe('Hi Ashwin, are you free?');
+    });
+
+    it('clears the conversation and starts over', async () => {
+        const user = userEvent.setup();
+        askAssistant.mockResolvedValue({ text: 'First answer.', actions: [] });
+
+        render(<ChatPanel isOpen={true} onClose={() => {}} />);
+        expect(screen.queryByRole('button', { name: 'Clear chat' })).toBeNull();
+        await typeAndSend(user, 'First question');
+        await screen.findByText('First answer.');
+        await user.click(screen.getByRole('button', { name: 'Clear chat' }));
+
+        expect(screen.queryByText('First question')).toBeNull();
+        expect(screen.getByText(/ask me anything about his experience/i)).toBeInTheDocument();
+        expect(screen.getByRole('group', { name: 'Suggested questions' })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Clear chat' })).toBeNull();
+        expect(localStorage.getItem('chat_messages')).toBeNull();
+
+        // The assistant doesn't get the old conversation either
+        await typeAndSend(user, 'Second question');
+        await waitFor(() => expect(askAssistant).toHaveBeenCalledTimes(2));
+        expect(askAssistant.mock.calls[1][0].map((m) => m.sender)).toEqual(['bot']);
+    });
+
+    it('drops a reply that arrives after the chat was cleared', async () => {
+        const user = userEvent.setup();
+        const answers = [];
+        askAssistant.mockImplementation(() => new Promise((resolve) => answers.push(resolve)));
+
+        render(<ChatPanel isOpen={true} onClose={() => {}} />);
+        await typeAndSend(user, 'Old question');
+        await user.click(screen.getByRole('button', { name: 'Clear chat' }));
+        await typeAndSend(user, 'New question');
+        await act(async () => answers[0]({ text: 'Old answer.', actions: [] }));
+        expect(screen.queryByText('Old answer.')).toBeNull();
+        expect(screen.getByText('Thinking…')).toBeInTheDocument();
+
+        await act(async () => answers[1]({ text: 'New answer.', actions: [] }));
+        expect(screen.getByText('New answer.')).toBeInTheDocument();
+        const stored = JSON.parse(localStorage.getItem('chat_messages'));
+        expect(stored.map((m) => m.text).slice(1)).toEqual(['New question', 'New answer.']);
     });
 
     it('renders nothing when isOpen is false', () => {
