@@ -6,12 +6,12 @@ import Experience from './components/Experience';
 import GuestCheck from './components/GuestCheck';
 import Footer from './components/Footer';
 import ChatLauncher from './components/ChatLauncher';
+import { isAtlasPath } from './lib/navigation';
 
 // /atlas is its own page; it loads on demand so the map data and d3-geo stay
 // out of the home page bundle. Firebase Hosting already rewrites every path to
 // index.html, so no router is needed for one extra page.
 const AtlasPage = lazy(() => import('./pages/AtlasPage'));
-const isAtlasPath = (pathname) => /^\/atlas\/?$/.test(pathname);
 
 function App() {
   const onAtlas = isAtlasPath(window.location.pathname);

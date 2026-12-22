@@ -1,17 +1,18 @@
-import React, { useState } from 'react';
-import { featuredWork } from '../data/profile';
+import React from 'react';
+import { contact, featuredWork } from '../data/profile';
+import { useCaseStudy } from '../lib/navigation';
 import ProjectDialog from './ProjectDialog';
 
 const links = [
-    { label: 'vinomashwin@gmail.com', href: 'mailto:vinomashwin@gmail.com' },
+    { label: contact.email, href: `mailto:${contact.email}` },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ashwinkumarsuresh/', target: '_blank', rel: 'noopener noreferrer' },
-    { label: 'Résumé (PDF)', href: '/Ashwin-Suresh-Resume.pdf', download: true },
+    { label: 'Résumé (PDF)', href: contact.resume, download: true },
 ];
-const assistant = featuredWork.find((p) => p.id === 'site-assistant');
+const caseStudies = featuredWork.filter((p) => p.id === 'site-assistant');
 
 // Extra bottom padding keeps the fixed assistant button clear of the last line.
 const Footer = () => {
-    const [showBuild, setShowBuild] = useState(false);
+    const [open, setOpen] = useCaseStudy(caseStudies);
 
     return (
         <footer id="contact" className="bg-ink text-white">
@@ -37,14 +38,14 @@ const Footer = () => {
                         id="case-study"
                         type="button"
                         aria-haspopup="dialog"
-                        onClick={() => setShowBuild(true)}
+                        onClick={() => setOpen(caseStudies[0])}
                         className="link !font-medium mt-2 py-2 text-[17px]"
                     >
                         How I built it
                     </button>
                 </div>
             </div>
-            {showBuild && <ProjectDialog project={assistant} onClose={() => setShowBuild(false)} />}
+            {open && <ProjectDialog project={open} onClose={() => setOpen(null)} />}
         </footer>
     );
 };

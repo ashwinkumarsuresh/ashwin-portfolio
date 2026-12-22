@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { featuredWork, moreWork } from '../data/profile';
 import { portalViews } from '../data/examples';
+import { useCaseStudy } from '../lib/navigation';
 import ProjectDialog from './ProjectDialog';
 import ViewTabs from './ViewTabs';
 
@@ -60,10 +61,12 @@ const SCENES = {
     'menu-recommendations': { color: 'bg-flame', link: 'Try the recommender', Visual: SalesLift },
 };
 
+const caseStudies = featuredWork.filter((p) => SCENES[p.id]);
+
 const Scene = ({ project, onOpen }) => {
     const { color, link, Visual, visualFirst } = SCENES[project.id];
     return (
-        <section aria-labelledby={`${project.id}-title`} className={color}>
+        <section id={project.id} aria-labelledby={`${project.id}-title`} className={color}>
             <div
                 className={`wrap section-pad flex flex-col lg:items-center gap-x-[72px] gap-y-8 ${
                     visualFirst ? 'lg:flex-row-reverse' : 'lg:flex-row'
@@ -88,15 +91,13 @@ const Scene = ({ project, onOpen }) => {
 };
 
 const SelectedWork = () => {
-    const [open, setOpen] = useState(null);
+    const [open, setOpen] = useCaseStudy(caseStudies);
 
     return (
         <div id="projects">
-            {featuredWork
-                .filter((p) => SCENES[p.id])
-                .map((p) => (
-                    <Scene key={p.id} project={p} onOpen={() => setOpen(p)} />
-                ))}
+            {caseStudies.map((p) => (
+                <Scene key={p.id} project={p} onOpen={() => setOpen(p)} />
+            ))}
 
             <section aria-labelledby="overnight-title" className="bg-plum text-white">
                 <div className="wrap section-pad">
@@ -113,7 +114,7 @@ const SelectedWork = () => {
                 </div>
             </section>
 
-            {open && <ProjectDialog project={open} onClose={() => setOpen(null)} />}
+            {open && <ProjectDialog key={open.id} project={open} onClose={() => setOpen(null)} />}
         </div>
     );
 };

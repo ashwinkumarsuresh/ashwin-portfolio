@@ -4,7 +4,7 @@
 // src/lib/__tests__/assistant.test.js.
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ChatPanel from '../ChatPanel';
 import { askAssistant } from '../../lib/assistant';
@@ -28,9 +28,22 @@ describe('ChatPanel (regression guard)', () => {
         expect(screen.getByText(/ask me anything about his experience/i)).toBeInTheDocument();
     });
 
+    it('picks up a saved conversation after a reload, and survives unreadable history', () => {
+        const saved = [{ id: 1, sender: 'user', text: 'Earlier question' }];
+        localStorage.setItem('chat_messages', JSON.stringify(saved));
+        const { unmount } = render(<ChatPanel isOpen={true} onClose={() => {}} />);
+        expect(screen.getByText('Earlier question')).toBeInTheDocument();
+        expect(JSON.parse(localStorage.getItem('chat_messages'))).toEqual(saved);
+        unmount();
+
+        localStorage.setItem('chat_messages', '{not json');
+        render(<ChatPanel isOpen={true} onClose={() => {}} />);
+        expect(screen.getByText(/ask me anything about his experience/i)).toBeInTheDocument();
+    });
+
     it('completes a send→reply round-trip and persists to localStorage', async () => {
         const user = userEvent.setup();
-        askAssistant.mockResolvedValue('He led the AI Foundry.');
+        askAssistant.mockResolvedValue({ text: 'He led the AI Foundry.', actions: [] });
 
         render(<ChatPanel isOpen={true} onClose={() => {}} />);
         await typeAndSend(user, 'What did Ashwin build?');
@@ -51,7 +64,7 @@ describe('ChatPanel (regression guard)', () => {
     it('recovers when a retry succeeds', async () => {
         const user = userEvent.setup();
         vi.useFakeTimers({ shouldAdvanceTime: true });
-        askAssistant.mockRejectedValueOnce(new Error('boom')).mockResolvedValue('Second try worked.');
+        askAssistant.mockRejectedValueOnce(new Error('boom')).mockResolvedValue({ text: 'Second try worked.', actions: [] });
 
         render(<ChatPanel isOpen={true} onClose={() => {}} />);
         await typeAndSend(user, 'hello');
@@ -78,6 +91,77 @@ describe('ChatPanel (regression guard)', () => {
         );
         expect(askAssistant).toHaveBeenCalledTimes(3);
         vi.useRealTimers();
+    });
+
+    it('sends a suggested question, then puts the suggestions away', async () => {
+        const user = userEvent.setup();
+        askAssistant.mockResolvedValue({ text: 'By rebuilding paid apps.', actions: [] });
+
+        render(<ChatPanel isOpen={true} onClose={() => {}} />);
+        const group = screen.getByRole('group', { name: 'Suggested questions' });
+        await user.click(within(group).getByRole('button', { name: /cut software costs/i }));
+
+        expect(await screen.findByText('By rebuilding paid apps.')).toBeInTheDocument();
+        expect(askAssistant.mock.calls[0][1]).toMatch(/cut software costs/i);
+        expect(screen.queryByRole('group', { name: 'Suggested questions' })).toBeNull();
+    });
+
+    it('opens a case study from its button, and by itself only when asked to', async () => {
+        const user = userEvent.setup();
+        const opened = vi.fn();
+        const onOpen = (e) => opened(e.detail);
+        window.addEventListener('open-case-study', onOpen);
+        const show = (place, openNow) => ({ text: 'Here.', actions: [{ type: 'show', place, openNow }] });
+        askAssistant
+            .mockResolvedValueOnce(show('demand-forecasting', false))
+            .mockResolvedValueOnce(show('gm-portal', true));
+
+        render(<ChatPanel isOpen={true} onClose={() => {}} />);
+        await typeAndSend(user, 'What is the forecasting work?');
+        const button = await screen.findByRole('button', { name: 'Case study: Demand forecasting' });
+        expect(opened).not.toHaveBeenCalled();
+        await user.click(button);
+        expect(opened.mock.calls).toEqual([['demand-forecasting']]);
+
+        await typeAndSend(user, 'Show me the portal');
+        await waitFor(() => expect(opened).toHaveBeenLastCalledWith('gm-portal'));
+        window.removeEventListener('open-case-study', onOpen);
+    });
+
+    it('does not open anything if the chat was closed while waiting', async () => {
+        const user = userEvent.setup();
+        const opened = vi.fn();
+        window.addEventListener('open-case-study', opened);
+        let answer;
+        askAssistant.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+
+        const { rerender } = render(<ChatPanel isOpen={true} onClose={() => {}} />);
+        await typeAndSend(user, 'Show me the portal');
+        rerender(<ChatPanel isOpen={false} onClose={() => {}} />);
+        answer({ text: 'Here.', actions: [{ type: 'show', place: 'gm-portal', openNow: true }] });
+        await waitFor(() => expect(JSON.parse(localStorage.getItem('chat_messages'))).toHaveLength(3));
+        expect(opened).not.toHaveBeenCalled();
+        window.removeEventListener('open-case-study', opened);
+    });
+
+    it('shows an email draft whose edits reach the mail link and are saved', async () => {
+        const user = userEvent.setup();
+        askAssistant.mockResolvedValue({
+            text: 'Your draft is below.',
+            actions: [{ type: 'email', subject: 'Data role', body: 'Hi Ashwin' }],
+        });
+
+        render(<ChatPanel isOpen={true} onClose={() => {}} />);
+        await typeAndSend(user, 'Help me write to him');
+        await user.type(await screen.findByLabelText('Message'), ', are you free?');
+
+        expect(screen.getByRole('link', { name: 'Open in my email' })).toHaveAttribute(
+            'href',
+            'mailto:vinomashwin@gmail.com?subject=Data%20role&body=Hi%20Ashwin%2C%20are%20you%20free%3F'
+        );
+        expect(screen.getByText('Nothing is sent until you send it.')).toBeInTheDocument();
+        const stored = JSON.parse(localStorage.getItem('chat_messages'));
+        expect(stored.at(-1).actions[0].body).toBe('Hi Ashwin, are you free?');
     });
 
     it('renders nothing when isOpen is false', () => {

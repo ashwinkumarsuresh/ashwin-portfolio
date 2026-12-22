@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { MessageCircle, X, Send, Loader2 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { askAssistant } from '../lib/assistant';
+import { openPlace } from '../lib/assistantTools';
+import AssistantCards from './AssistantCards';
 
 // Lazy-loaded chat panel (split out of the old ChatWidget). framer-motion and
 // the Firebase SDK are allowed HERE ONLY — this chunk loads on first open, never
@@ -10,49 +12,80 @@ import { askAssistant } from '../lib/assistant';
 // is pinned by the regression suite.
 const MAX_RETRIES = 2;
 
+// Shown until the visitor sends a first message. Each one can be answered from
+// data/profile.js, and the last two show off the assistant's tools.
+const STARTERS = [
+    'How has Ashwin cut software costs?',
+    'What does he do at Dine Brands?',
+    'Show me the demand forecasting work',
+    'Help me email Ashwin',
+];
+
+const welcome = () => ({
+    id: Date.now(),
+    text: "Hi! I'm Ashwin's AI assistant. Ask me anything about his experience, projects, or skills! I can also show you his work or help you write to him.",
+    sender: 'bot',
+    timestamp: new Date().toISOString(),
+    isWelcome: true,
+});
+
+// The saved conversation, or a fresh welcome if there is none.
+const loadMessages = () => {
+    try {
+        const stored = JSON.parse(localStorage.getItem('chat_messages'));
+        if (Array.isArray(stored) && stored.length) return stored;
+    } catch {
+        // Unreadable history: start over.
+    }
+    return [welcome()];
+};
+
+const Starters = ({ onAsk }) => (
+    <div role="group" aria-label="Suggested questions" className="flex flex-col items-start gap-2">
+        {STARTERS.map((q) => (
+            <button
+                key={q}
+                type="button"
+                onClick={() => onAsk(q)}
+                className="px-3.5 py-2 text-base font-semibold text-left bg-white border-2 border-ink hover:bg-sun transition-colors"
+            >
+                {q}
+            </button>
+        ))}
+    </div>
+);
+
 const ChatPanel = ({ isOpen, onClose }) => {
-    const [messages, setMessages] = useState([]);
+    const [messages, setMessages] = useState(loadMessages);
     const [inputMessage, setInputMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
-    const [hasShownWelcome, setHasShownWelcome] = useState(false);
     const messagesEndRef = useRef(null);
+    const isOpenRef = useRef(isOpen);
 
-    // Load previous messages
     useEffect(() => {
-        const storedMessages = localStorage.getItem('chat_messages');
-        if (storedMessages) {
-            setMessages(JSON.parse(storedMessages));
-            setHasShownWelcome(true);
-        }
-    }, []);
+        isOpenRef.current = isOpen;
+    }, [isOpen]);
 
-    // Auto-scroll to bottom
+    // Scroll down for each new message, but not while a draft is being edited
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     };
 
     useEffect(() => {
         scrollToBottom();
-    }, [messages]);
+    }, [messages.length]);
 
-    // Show welcome message when chat is first opened
-    useEffect(() => {
-        if (isOpen && !hasShownWelcome && messages.length === 0) {
-            const welcomeMessage = {
-                id: Date.now(),
-                text: "Hi! I'm Ashwin's AI assistant. Ask me anything about his experience, projects, or skills!",
-                sender: 'bot',
-                timestamp: new Date().toISOString(),
-                isWelcome: true,
-            };
-            setMessages([welcomeMessage]);
-            setHasShownWelcome(true);
-            localStorage.setItem('chat_messages', JSON.stringify([welcomeMessage]));
-        }
-    }, [isOpen, hasShownWelcome, messages.length]);
+    // Keeps a visitor's edits to an email draft, for later messages and reloads.
+    const updateActions = (id, actions) => {
+        setMessages((current) => {
+            const next = current.map((m) => (m.id === id ? { ...m, actions } : m));
+            localStorage.setItem('chat_messages', JSON.stringify(next));
+            return next;
+        });
+    };
 
-    const sendMessage = async () => {
-        const text = inputMessage.trim();
+    const sendMessage = async (message = inputMessage) => {
+        const text = message.trim();
         if (!text || isLoading) return;
 
         const userMessage = {
@@ -75,7 +108,8 @@ const ChatPanel = ({ isOpen, onClose }) => {
                 const reply = await askAssistant(priorMessages, text);
                 botMessage = {
                     id: Date.now() + 1,
-                    text: reply,
+                    text: reply.text,
+                    actions: reply.actions,
                     sender: 'bot',
                     timestamp: new Date().toISOString(),
                 };
@@ -99,10 +133,17 @@ const ChatPanel = ({ isOpen, onClose }) => {
             };
         }
 
-        const finalMessages = [...updatedMessages, botMessage];
-        setMessages(finalMessages);
-        localStorage.setItem('chat_messages', JSON.stringify(finalMessages));
+        // Build on the latest messages: a draft may have been edited meanwhile.
+        setMessages((current) => {
+            const next = [...current, botMessage];
+            localStorage.setItem('chat_messages', JSON.stringify(next));
+            return next;
+        });
         setIsLoading(false);
+
+        // Not if they closed the chat while waiting.
+        const toOpen = botMessage.actions?.find((a) => a.type === 'show' && a.openNow);
+        if (toOpen && isOpenRef.current) openPlace(toOpen.place);
     };
 
     const handleKeyPress = (e) => {
@@ -150,7 +191,7 @@ const ChatPanel = ({ isOpen, onClose }) => {
                                 initial={{ opacity: 0, y: 8 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ duration: 0.25 }}
-                                className={`flex ${message.sender === 'user' ? 'justify-end' : 'justify-start'}`}
+                                className={`flex flex-col ${message.sender === 'user' ? 'items-end' : 'items-start'}`}
                             >
                                 <div
                                     className={`max-w-[85%] px-3.5 py-2 text-base ${message.sender === 'user'
@@ -168,8 +209,19 @@ const ChatPanel = ({ isOpen, onClose }) => {
                                         <p className="whitespace-pre-wrap">{message.text}</p>
                                     )}
                                 </div>
+                                {message.actions?.length > 0 && (
+                                    <AssistantCards
+                                        actions={message.actions}
+                                        onChange={(actions) => updateActions(message.id, actions)}
+                                        onLeave={onClose}
+                                    />
+                                )}
                             </motion.div>
                         ))}
+
+                        {!messages.some((m) => m.sender === 'user') && (
+                            <Starters onAsk={sendMessage} />
+                        )}
 
                         {isLoading && (
                             <div className="flex justify-start">
