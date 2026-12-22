@@ -2,95 +2,66 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Self-hosted variable fonts (eng-review decision 1A): files live in public/fonts/
-   with stable URLs so the index.html preloads always match. */
+/* Self-hosted fonts: files live in public/fonts/ with stable URLs so the
+   index.html preload always matches. The -ext file only loads for characters
+   outside basic Latin, such as the ā in Haleakalā. */
 @font-face {
-  font-family: 'Fraunces';
-  src: url('/fonts/fraunces-var.woff2') format('woff2-variations');
-  font-weight: 100 900;
+  font-family: 'Schibsted Grotesk';
+  src: url('/fonts/schibsted-grotesk-ext-var.woff2') format('woff2-variations');
+  font-weight: 400 900;
   font-display: swap;
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF;
 }
 @font-face {
-  font-family: 'Newsreader';
-  src: url('/fonts/newsreader-var.woff2') format('woff2-variations');
-  font-weight: 200 800;
-  font-style: normal;
+  font-family: 'Schibsted Grotesk';
+  src: url('/fonts/schibsted-grotesk-var.woff2') format('woff2-variations');
+  font-weight: 400 900;
   font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
 }
 @font-face {
-  font-family: 'Newsreader';
-  src: url('/fonts/newsreader-italic-var.woff2') format('woff2-variations');
-  font-weight: 200 800;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'JetBrains Mono';
-  src: url('/fonts/jetbrains-mono-var.woff2') format('woff2-variations');
-  font-weight: 100 800;
+  font-family: 'Reenie Beanie';
+  src: url('/fonts/reenie-beanie.woff2') format('woff2');
+  font-weight: 400;
   font-display: swap;
 }
 
-/* Size-adjusted Georgia fallbacks: hold layout while the webfonts load (no-CLS
-   success criterion). Values approximate Fraunces/Newsreader metrics over
-   Georgia; tune against Chrome DevTools font overrides if the masthead shifts. */
+/* Arial resized to Schibsted Grotesk's widths, so text holds its place while
+   the webfont loads. */
 @font-face {
-  font-family: 'fraunces-fallback';
-  src: local('Georgia');
-  size-adjust: 98%;
-  ascent-override: 96%;
-  descent-override: 25%;
-  line-gap-override: 0%;
-}
-@font-face {
-  font-family: 'newsreader-fallback';
-  src: local('Georgia');
-  size-adjust: 94%;
-  ascent-override: 79%;
-  descent-override: 23%;
-  line-gap-override: 0%;
+  font-family: 'schibsted-fallback';
+  src: local('Arial');
+  size-adjust: 100%;
 }
 
 @layer base {
   body {
-    @apply bg-paper text-ink font-serif antialiased;
+    @apply bg-white text-ink font-sans text-lg leading-normal antialiased;
   }
   ::selection {
-    @apply bg-rust/20 text-ink;
+    @apply bg-sun text-ink;
+  }
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
   }
 }
 
 @layer components {
-  /* One content width for every section, the nav and the atlas. */
+  /* One content width for every section. */
   .wrap {
-    @apply max-w-[1316px] mx-auto px-6 md:px-12;
+    @apply max-w-[1336px] mx-auto px-5 md:px-12;
+  }
+  .section-pad {
+    padding-block: clamp(3rem, 6.4vw, 5.75rem);
   }
   .headline {
-    @apply font-display text-balance;
-    font-weight: 510;
-    letter-spacing: -0.04em;
-    line-height: 1.04;
+    @apply font-extrabold text-balance;
+    font-size: clamp(2.25rem, 4.3vw, 3.875rem);
+    letter-spacing: -0.045em;
+    line-height: 1;
   }
-  .link-underline {
-    @apply underline-offset-[6px] decoration-1 hover:underline;
-  }
-}
-
-@layer base {
-  :focus-visible {
-    outline: 3px solid #854324;
-    outline-offset: 4px;
-  }
-}
-
-/* Masthead settle (eng-review decisions 3A/14A): the one entrance animation,
-   CSS-only so framer-motion stays out of page components. */
-@media (prefers-reduced-motion: no-preference) {
-  .masthead-settle {
-    animation: masthead-settle 0.7s ease-out both;
-  }
-  @keyframes masthead-settle {
-    from { opacity: 0; transform: translateY(10px); }
-    to   { opacity: 1; transform: none; }
+  .link {
+    @apply font-bold underline underline-offset-[5px] hover:decoration-[3px];
   }
 }

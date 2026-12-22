@@ -32,7 +32,7 @@ const ChatLauncher = () => {
                 <Suspense
                     fallback={
                         isOpen ? (
-                            <div className="mb-4 w-[400px] max-w-[calc(100vw-2rem)] bg-paper border border-ink p-6 font-sans text-sm text-ink-soft">
+                            <div className="mb-4 w-[400px] max-w-[calc(100vw-2rem)] bg-white border-2 border-ink p-6 text-base text-ink-soft">
                                 Loading the assistant…
                             </div>
                         ) : null
@@ -48,9 +48,9 @@ const ChatLauncher = () => {
                 onMouseEnter={prefetchPanel}
                 onFocus={prefetchPanel}
                 aria-label={isOpen ? 'Close the assistant' : 'Ask my AI assistant'}
-                className="flex items-center gap-2.5 bg-paper text-ink border border-ink rounded-[2px] p-3.5 sm:px-4 sm:py-3 font-sans text-sm font-medium hover:bg-ink hover:text-paper transition-colors shadow-[3px_3px_0_#d0cbbd]"
+                className="flex items-center gap-2.5 bg-white text-ink border-2 border-ink p-3.5 sm:px-4 sm:py-3 text-base font-bold hover:bg-sun transition-colors"
             >
-                {isOpen ? <X className="w-4 h-4" /> : <MessageCircle className="w-4 h-4" />}
+                {isOpen ? <X className="w-5 h-5" /> : <MessageCircle className="w-5 h-5" />}
                 {/* Icon only on phones, where a label would cover the page's own buttons. */}
                 <span className="hidden sm:inline">{isOpen ? 'Close' : 'Ask my AI assistant'}</span>
             </button>

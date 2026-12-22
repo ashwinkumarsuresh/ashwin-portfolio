@@ -1,75 +1,48 @@
 import React from 'react';
-import { dineBrands, earlierExperience, education, toolbox } from '../data/profile';
+import { dineBrands, earlierExperience, education, toolkit } from '../data/profile';
 
-// Dine Brands gets the story and the progression; earlier roles, education and
-// the toolbox follow as compact typeset rows.
-const Row = ({ title, detail, period }) => (
-    <li className="flex justify-between gap-4 border-t border-rule-soft py-3.5 font-sans text-[15px]">
-        <span>
-            {title}
-            {detail && <span className="block text-ink-soft">{detail}</span>}
-        </span>
-        <span className="text-ink-soft whitespace-nowrap">{period}</span>
-    </li>
-);
+const jobs = [...dineBrands.roles.map((r) => ({ ...r, company: dineBrands.company })), ...earlierExperience];
 
-const Block = ({ title, children }) => (
-    <div className="grid md:grid-cols-[2fr_3fr] gap-x-10 gap-y-3 mt-11">
-        <h3 className="headline text-[25px]">{title}</h3>
-        {children}
-    </div>
-);
-
-const Experience = () => {
-    return (
-        <section id="experience" className="wrap scroll-mt-16">
-            <div className="border-t border-ink py-12 md:py-16">
-                <div className="grid md:grid-cols-[2fr_3fr] gap-x-10 gap-y-4">
-                    <div>
-                        <h2 className="headline text-[36px] md:text-[41px]">Experience</h2>
-                        <p className="font-sans text-[15px] text-ink-soft mt-3">
-                            {dineBrands.company} · {dineBrands.period}
-                        </p>
-                    </div>
-                    <div>
-                        <div className="text-[19px] leading-normal max-w-[62ch] space-y-4">
-                            {dineBrands.story.map((p) => (
-                                <p key={p}>{p}</p>
-                            ))}
-                        </div>
-                        <ul className="mt-7">
-                            {dineBrands.roles.map((r) => (
-                                <Row key={r.role} title={r.role} period={r.period} />
-                            ))}
-                        </ul>
-                    </div>
-                </div>
-
-                <Block title="Earlier">
-                    <ul>
-                        {earlierExperience.map((e) => (
-                            <Row key={e.company} title={e.role} detail={e.company} period={e.period} />
-                        ))}
-                        <Row title={education.degree} detail={education.school} period={education.period} />
-                    </ul>
-                </Block>
-
-                <Block title="Toolbox">
-                    <dl>
-                        {toolbox.map(([label, items]) => (
-                            <div
-                                key={label}
-                                className="grid sm:grid-cols-[170px_1fr] gap-x-4 border-t border-rule-soft py-3 font-sans text-[15px]"
-                            >
-                                <dt className="text-ink-soft">{label}</dt>
-                                <dd>{items}</dd>
-                            </div>
-                        ))}
-                    </dl>
-                </Block>
+// The portrait asset carries real alpha (strokes only), so it needs no blend mode.
+const Experience = () => (
+    <section id="experience" aria-labelledby="experience-title" className="bg-white">
+        <div className="wrap pt-[clamp(3rem,6.4vw,5.75rem)] flex flex-col lg:flex-row lg:items-end gap-x-[72px] gap-y-8">
+            <div className="lg:flex-[1.5] min-w-0 lg:pb-[72px]">
+                <h2 id="experience-title" className="headline !text-[clamp(34px,3.7vw,54px)] !leading-[1.02]">
+                    From senior engineer to leading teams in two countries
+                </h2>
+                <p className="mt-[18px] max-w-[36em]">{dineBrands.story[0]}</p>
+                <ul className="mt-6">
+                    {jobs.map((j) => (
+                        <li key={j.period} className="flex justify-between gap-5 py-2.5 border-t border-rule-soft">
+                            <span>
+                                <strong className="block font-bold">{j.role}</strong>
+                                {j.company}
+                            </span>
+                            <span className="whitespace-nowrap tabular-nums">{j.period.replace('present', 'now')}</span>
+                        </li>
+                    ))}
+                </ul>
             </div>
-        </section>
-    );
-};
+            <figure className="w-full max-w-[440px] mx-auto lg:flex-1 pb-10 lg:pb-[72px]">
+                <picture>
+                    <source srcSet="/assets/ashwin-sketch.webp" type="image/webp" />
+                    <img
+                        src="/assets/ashwin-sketch.png"
+                        alt="Pencil-sketch portrait of Ashwin Kumar Suresh"
+                        width="800"
+                        height="800"
+                        loading="lazy"
+                        className="w-full h-auto block border-b-[3px] border-ink"
+                    />
+                </picture>
+                <figcaption className="mt-4 text-[17px]">
+                    <strong className="font-bold">In my toolkit:</strong> {toolkit}. {education.degree.replace(',', ' in')},{' '}
+                    {education.school}.
+                </figcaption>
+            </figure>
+        </div>
+    </section>
+);
 
 export default Experience;

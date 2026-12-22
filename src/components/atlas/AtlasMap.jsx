@@ -75,30 +75,28 @@ const AtlasMap = ({ pins, routes, visitedStates, selectedKey, onSelect }) => {
             role="group"
             aria-label="Map of the United States with a pin for each trip"
         >
-            <path d={nation} fill="#F1ECE2" />
+            <path d={nation} fill="#32245C" />
             {states.map((s) => (
                 <path
                     key={s.id}
                     d={path(s)}
-                    fill={visited.has(s.id) ? 'rgba(133, 67, 36, 0.14)' : 'none'}
+                    fill={visited.has(s.id) ? '#4C357F' : 'none'}
                 >
                     <title>{s.properties.name}</title>
                 </path>
             ))}
-            <path d={borders} fill="none" stroke="#d0cbbd" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-            <path d={nation} fill="none" stroke="#54544e" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+            <path d={borders} fill="none" stroke="#241844" strokeWidth="1" vectorEffect="non-scaling-stroke" />
 
             {routes.map((t) => (
                 <path
                     key={t.id}
                     d={routePath(t.route)}
                     fill="none"
-                    stroke="#854324"
+                    stroke="#FF9A6B"
                     strokeWidth="1.5"
                     strokeDasharray="5 4"
                     strokeLinejoin="round"
                     vectorEffect="non-scaling-stroke"
-                    opacity="0.85"
                     aria-hidden="true"
                 />
             ))}
@@ -124,9 +122,9 @@ const AtlasMap = ({ pins, routes, visitedStates, selectedKey, onSelect }) => {
                         <circle
                             cx={x}
                             cy={y}
-                            r={selected ? r * 1.5 : r}
-                            fill={selected ? '#854324' : '#20221F'}
-                            stroke="#FAF7F0"
+                            r={selected ? r * 1.7 : r}
+                            fill={selected ? '#FFFFFF' : '#FFD84D'}
+                            stroke="#241844"
                             strokeWidth={1.5 / scale}
                         />
                         {n > 1 && (
@@ -134,8 +132,8 @@ const AtlasMap = ({ pins, routes, visitedStates, selectedKey, onSelect }) => {
                                 x={x + r * 1.6}
                                 y={y - r * 1.1}
                                 fontSize={11 / scale}
-                                className="font-mono"
-                                fill="#54544e"
+                                fontWeight="600"
+                                fill="#FFFFFF"
                                 aria-hidden="true"
                             >
                                 ×{n}

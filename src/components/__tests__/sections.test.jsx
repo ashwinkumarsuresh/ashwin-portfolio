@@ -6,49 +6,81 @@ import Hero from '../Hero';
 import SelectedWork from '../SelectedWork';
 import Navbar from '../Navbar';
 import Experience from '../Experience';
+import GuestCheck from '../GuestCheck';
 import Footer from '../Footer';
-import { featuredWork } from '../../data/profile';
+import { numbers, moreWork } from '../../data/profile';
 
-describe('Hero (masthead)', () => {
-    it('renders role, name, the owner-written lead and both actions', () => {
+describe('Hero', () => {
+    it('leads with the software bill, for any industry', () => {
         render(<Hero />);
-        expect(screen.getByText(/senior manager, ai & bi architecture/i)).toBeInTheDocument();
-        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Ashwin Kumar\s*Suresh/);
-        expect(screen.getByText(/fastest payback from gen AI/)).toBeInTheDocument();
-        expect(screen.getByText(/2024 CIO 100 Award/)).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: /view my work/i })).toHaveAttribute('href', '#projects');
-        expect(screen.getByRole('link', { name: /get in touch/i })).toHaveAttribute('href', '#contact');
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+            'The fastest payback from gen AI isn’t a chatbot. It’s the software bill.'
+        );
+        expect(screen.getByText(/AI first, whatever the industry/)).toBeInTheDocument();
+    });
+
+    it('draws every bar as tall as its number', () => {
+        render(<Hero />);
+        const heights = screen.getAllByTestId('bar').map((b) => parseFloat(b.style.height));
+        expect(heights).toHaveLength(numbers.length);
+        numbers.forEach((n, i) => {
+            expect(parseFloat(n.num.split('–').at(-1)), n.title).toBe(n.value);
+            expect(heights[i] / heights[0], n.title).toBeCloseTo(n.value / numbers[0].value);
+        });
+    });
+
+    it('each bar shows its own story when chosen', async () => {
+        const user = userEvent.setup();
+        render(<Hero />);
+        for (const n of numbers) {
+            const bar = screen.getByRole('button', { name: `${n.num} ${n.title}` });
+            await user.click(bar);
+            expect(bar).toHaveAttribute('aria-pressed', 'true');
+            expect(screen.getByRole('heading', { level: 2, name: n.title })).toBeInTheDocument();
+            expect(screen.getByText(n.text)).toBeInTheDocument();
+        }
+        expect(screen.getAllByRole('button', { pressed: true })).toHaveLength(1);
     });
 });
 
 describe('SelectedWork', () => {
-    it('leads with the featured projects, dated where known, then the rest', () => {
+    it('follows the business day, then lists the work that runs itself', () => {
         render(<SelectedWork />);
-        const names = screen.getAllByRole('button').map((b) => b.textContent);
-        expect(names).toEqual(['AI-first GM portal', 'Demand forecasting', 'Menu recommendations', 'The assistant on this site']);
-        expect(screen.getByText('Restaurant operations · 2026')).toBeInTheDocument();
-        expect(screen.getByText('Labor planning · 2026')).toBeInTheDocument();
-        expect(screen.getByText('Personalization')).toBeInTheDocument();
-        expect(screen.getByText(/15 shipped or enabled, 4 stopped/)).toBeInTheDocument();
-        expect(screen.getByText('Menu Without Borders')).toBeInTheDocument();
+        expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+            'Know what to fix first',
+            'See the rush coming',
+            'Suggest the right next thing',
+            'Let the routine work run itself',
+        ]);
+        for (const w of moreWork) expect(screen.getByRole('heading', { level: 3, name: w.title })).toBeInTheDocument();
+        expect(screen.getAllByText(/made-up data/)).toHaveLength(2);
     });
 
-    it('every featured project opens its own dialog and closes; examples are labelled synthetic', async () => {
+    it('the portal example switches views', async () => {
         const user = userEvent.setup();
         render(<SelectedWork />);
-        for (const { id, title } of featuredWork) {
-            await user.click(screen.getByRole('button', { name: title }));
-            const dialog = screen.getByRole('dialog', { name: title });
-            if (id !== 'site-assistant') expect(within(dialog).getByText(/synthetic data/i)).toBeInTheDocument();
-            await user.click(within(dialog).getByRole('button', { name: /close case study/i }));
-            expect(screen.queryByRole('dialog')).toBeNull();
-        }
+        await user.click(screen.getByRole('button', { name: 'Customer feedback' }));
+        expect(screen.getByRole('heading', { name: 'Pickup delays stood out yesterday' })).toBeInTheDocument();
+    });
+
+    it.each([
+        ['See how the portal works', 'AI-first manager portal'],
+        ['See the forecast up close', 'Demand forecasting'],
+        ['Try the recommender', 'Recommendation engine'],
+    ])('"%s" opens its case study, labelled as made up, and closes', async (link, title) => {
+        const user = userEvent.setup();
+        render(<SelectedWork />);
+        await user.click(screen.getByRole('button', { name: link }));
+        const dialog = screen.getByRole('dialog', { name: title });
+        expect(within(dialog).getByText('Example with made-up data')).toBeInTheDocument();
+        await user.click(within(dialog).getByRole('button', { name: /close case study/i }));
+        expect(screen.queryByRole('dialog')).toBeNull();
     });
 
     it('switching channel updates the forecast', async () => {
         const user = userEvent.setup();
         render(<SelectedWork />);
-        await user.click(screen.getByRole('button', { name: 'Demand forecasting' }));
+        await user.click(screen.getByRole('button', { name: 'See the forecast up close' }));
         expect(screen.getByText(/Peak at 12 pm · \$1,340/)).toBeInTheDocument();
         await user.click(screen.getByRole('button', { name: 'Pickup' }));
         expect(screen.getByRole('button', { name: 'Pickup' })).toHaveAttribute('aria-pressed', 'true');
@@ -56,68 +88,74 @@ describe('SelectedWork', () => {
     });
 });
 
-describe('The assistant project', () => {
-    const openProject = async () => {
-        const user = userEvent.setup();
-        render(<SelectedWork />);
-        await user.click(screen.getByRole('button', { name: 'The assistant on this site' }));
-        return user;
-    };
-
-    it('shows the current build, then the first version', async () => {
-        const user = await openProject();
-        expect(screen.getByRole('img', { name: /how the assistant works today/i })).toBeInTheDocument();
-        expect(screen.queryByText(/synthetic data/i)).toBeNull();
-        await user.click(screen.getByRole('button', { name: 'First version' }));
-        expect(screen.getByRole('img', { name: /diagram of the first version/i })).toBeInTheDocument();
-    });
-
-    it('"Try the assistant" closes the dialog and opens the chat once', async () => {
-        const user = await openProject();
-        const handler = vi.fn();
-        window.addEventListener('open-digital-twin', handler);
-        await user.click(screen.getByRole('button', { name: /try the assistant/i }));
-        expect(handler).toHaveBeenCalledTimes(1);
-        expect(screen.queryByRole('dialog')).toBeNull();
-        window.removeEventListener('open-digital-twin', handler);
-    });
-});
-
 describe('Navbar', () => {
-    it('links match the anchor map and #skills is gone', () => {
+    it('links to every section, the travel page and the résumé', () => {
         render(<Navbar />);
-        const hrefs = screen.getAllByRole('link').map((a) => a.getAttribute('href'));
-        ['#about', '/Ashwin-Suresh-Resume.pdf', '#projects', '#experience', '/atlas', '#contact'].forEach((id) =>
-            expect(hrefs).toContain(id)
-        );
-        expect(hrefs).not.toContain('#skills');
-    });
-
-    it('mobile hamburger toggles the menu', async () => {
-        const user = userEvent.setup();
-        render(<Navbar />);
-        const toggle = screen.getByRole('button', { name: /open menu/i });
-        await user.click(toggle);
-        expect(screen.getByRole('button', { name: /close menu/i })).toBeInTheDocument();
+        const links = screen.getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')]);
+        expect(links).toEqual([
+            ['Ashwin Kumar Suresh', '#about'],
+            ['Work', '#projects'],
+            ['Experience', '#experience'],
+            ['Travel', '/atlas'],
+            ['Résumé', '/Ashwin-Suresh-Resume.pdf'],
+            ['Contact', '#contact'],
+        ]);
     });
 });
 
 describe('Experience', () => {
-    it('shows the Dine Brands progression, earlier roles and the toolbox', () => {
+    it('shows every role, the toolkit and the degree', () => {
         render(<Experience />);
-        ['Senior Manager, AI & BI Architecture', 'BI Architect', 'Senior Software Engineer', 'BI Developer'].forEach((role) =>
-            expect(screen.getByText(role)).toBeInTheDocument()
+        ['Senior Manager, AI & BI Architecture', 'BI Architect', 'Senior Software Engineer', 'BI Developer', 'BI Analyst', 'Developer'].forEach(
+            (role) => expect(screen.getByText(role)).toBeInTheDocument()
         );
-        expect(screen.getByText(/Sathyabama University/)).toBeInTheDocument();
-        expect(screen.getByText(/Agent frameworks/)).toBeInTheDocument();
+        expect(screen.getByText(/LangChain, ADK, Strands/)).toHaveTextContent(
+            'B.E. in Electronics and Control Engineering, Sathyabama University.'
+        );
+    });
+});
+
+describe('GuestCheck', () => {
+    it('adds up to the software savings', () => {
+        render(<GuestCheck />);
+        expect(screen.getByText('Off the software bill').closest('p')).toHaveTextContent('Off the software bill $4 million');
+        expect(screen.getByText('sent back')).toBeInTheDocument();
     });
 });
 
 describe('Footer', () => {
-    it('renders contact links and colophon, no slogans', () => {
+    it('invites a look at the software bill and links out', () => {
         render(<Footer />);
+        expect(screen.getByRole('heading', { name: 'Let’s look at your software bill' })).toBeInTheDocument();
         expect(screen.getByRole('link', { name: /vinomashwin@gmail.com/i })).toBeInTheDocument();
-        expect(screen.getByText(/Set in Fraunces & Newsreader/)).toBeInTheDocument();
-        expect(screen.queryByText(/Architecting the Future of AI/)).toBeNull();
+        expect(screen.getByRole('link', { name: 'LinkedIn' })).toBeInTheDocument();
+        expect(document.getElementById('case-study')).toBeInTheDocument();
+    });
+
+    it('"Ask my AI assistant" opens the chat', async () => {
+        const user = userEvent.setup();
+        const handler = vi.fn();
+        window.addEventListener('open-digital-twin', handler);
+        render(<Footer />);
+        await user.click(screen.getByRole('button', { name: 'Ask my AI assistant' }));
+        expect(handler).toHaveBeenCalledTimes(1);
+        window.removeEventListener('open-digital-twin', handler);
+    });
+
+    it('"How I built it" shows both versions, and its button closes the dialog before opening the chat', async () => {
+        const user = userEvent.setup();
+        const handler = vi.fn();
+        window.addEventListener('open-digital-twin', handler);
+        render(<Footer />);
+        await user.click(screen.getByRole('button', { name: 'How I built it' }));
+        const dialog = screen.getByRole('dialog', { name: 'The assistant on this site' });
+        expect(within(dialog).getByRole('img', { name: /how the assistant works today/i })).toBeInTheDocument();
+        expect(within(dialog).queryByText(/made-up data/i)).toBeNull();
+        await user.click(within(dialog).getByRole('button', { name: 'First version' }));
+        expect(within(dialog).getByRole('img', { name: /diagram of the first version/i })).toBeInTheDocument();
+        await user.click(within(dialog).getByRole('button', { name: 'Ask my AI assistant' }));
+        expect(handler).toHaveBeenCalledTimes(1);
+        expect(screen.queryByRole('dialog')).toBeNull();
+        window.removeEventListener('open-digital-twin', handler);
     });
 });

@@ -5,22 +5,23 @@ import userEvent from '@testing-library/user-event';
 import AtlasPage from '../AtlasPage';
 
 describe('AtlasPage', () => {
-    it('renders the headline, stats, timeline and passport', () => {
+    it('renders the headline, counts, map and every trip', () => {
         render(<AtlasPage />);
-        expect(screen.getByRole('heading', { level: 1, name: 'Travel atlas' })).toBeInTheDocument();
-        expect(screen.getByText('26 trips since 2021, 35 national parks, 14 states.')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 1, name: 'Days off are for national parks' })).toBeInTheDocument();
+        expect(screen.getByText(/35 national parks in 12 states, and 26 trips since 2021/)).toBeInTheDocument();
+        expect(screen.getByRole('region', { name: 'Map of trips' })).toBeInTheDocument();
         expect(screen.getAllByRole('heading', { level: 4 })).toHaveLength(31);
         expect(screen.getByRole('heading', { level: 3, name: 'Before 2021' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Zion: Zion National Park' })).toBeInTheDocument();
-        expect(screen.getByText(/35 national parks, stamped/)).toBeInTheDocument();
         expect(document.title).toMatch(/Travel atlas/);
     });
 
-    it('opens with the map, title and counts below it', () => {
+    it('opens on the state with the most parks and shows the parks of any other', async () => {
+        const user = userEvent.setup();
         render(<AtlasPage />);
-        const map = screen.getByRole('region', { name: 'Map of trips' });
-        const title = screen.getByRole('heading', { level: 1, name: 'Travel atlas' });
-        expect(map.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(screen.getByRole('heading', { name: 'national parks in California' })).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: '1 national park in Maine' }));
+        expect(screen.getByText('Acadia.')).toBeInTheDocument();
     });
 
     it('shows the months the trips site knows and every park on its trip', () => {
@@ -28,8 +29,9 @@ describe('AtlasPage', () => {
         const catalina = document.getElementById('trip-catalina-2022');
         expect(within(catalina).getByText('Aug')).toBeInTheDocument();
         const southwest = document.getElementById('trip-thanksgiving-southwest-2022');
-        expect(within(southwest).getByText('Guadalupe Mountains')).toBeInTheDocument();
-        expect(within(southwest).getByText('Saguaro')).toBeInTheDocument();
+        expect(southwest).toHaveTextContent(
+            'Carlsbad Caverns, Guadalupe Mountains, White Sands, Saguaro and Chiricahua'
+        );
     });
 
     it('filters the timeline and the map together', async () => {
@@ -47,10 +49,11 @@ describe('AtlasPage', () => {
         const user = userEvent.setup();
         render(<AtlasPage />);
         await user.click(screen.getByRole('button', { name: 'Las Vegas: 3 trips' }));
-        const panel = screen.getByRole('heading', { level: 3, name: 'Las Vegas' }).closest('div').parentElement;
+        const panel = screen.getByRole('heading', { level: 2, name: 'Las Vegas' }).closest('div').parentElement;
         expect(within(panel).getAllByRole('link')).toHaveLength(3);
-        expect(document.getElementById('trip-las-vegas-2024').className).toMatch(/border-l-rust/);
+        expect(document.getElementById('trip-las-vegas-2024')).toHaveAttribute('data-highlighted');
+        expect(document.querySelectorAll('[data-highlighted]')).toHaveLength(3);
         await user.click(screen.getByRole('button', { name: 'Close' }));
-        expect(screen.queryByRole('heading', { level: 3, name: 'Las Vegas' })).toBeNull();
+        expect(screen.queryByRole('heading', { level: 2, name: 'Las Vegas' })).toBeNull();
     });
 });

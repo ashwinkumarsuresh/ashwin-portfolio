@@ -3,6 +3,7 @@ import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import SelectedWork from './components/SelectedWork';
 import Experience from './components/Experience';
+import GuestCheck from './components/GuestCheck';
 import Footer from './components/Footer';
 import ChatLauncher from './components/ChatLauncher';
 
@@ -24,24 +25,25 @@ function App() {
   }, [onAtlas]);
 
   return (
-    <div className="bg-paper min-h-screen text-ink">
-      <Navbar />
-      <main>
-        {onAtlas ? (
-          <Suspense fallback={<div className="min-h-screen" />}>
-            <AtlasPage />
-          </Suspense>
-        ) : (
-          <>
+    <>
+      {onAtlas ? (
+        <Suspense fallback={<div className="min-h-screen bg-ink" />}>
+          <AtlasPage />
+        </Suspense>
+      ) : (
+        <>
+          <Navbar />
+          <main>
             <Hero />
             <SelectedWork />
             <Experience />
-          </>
-        )}
-      </main>
-      <Footer />
+            <GuestCheck />
+          </main>
+          <Footer />
+        </>
+      )}
       <ChatLauncher />
-    </div>
+    </>
   );
 }
 

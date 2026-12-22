@@ -99,29 +99,50 @@ export function pinLabel(group) {
     return place.replace(/,\s*[A-Z]{2}$/, '');
 }
 
-// Passport stamps in the order they were first collected: the year-less
-// earlier parks first, then by first visit.
-export function parkPassport(entries, parks) {
-    const visits = new Map();
-    for (const t of entries) {
-        for (const id of t.parks) {
-            if (!visits.has(id)) visits.set(id, []);
-            visits.get(id).push(t.year ?? null);
-        }
+// US states from the Pacific to the Atlantic, the order of the parks bar graph.
+const WEST_TO_EAST = [
+    ['HI', 'Hawaii'], ['AK', 'Alaska'], ['WA', 'Washington'], ['OR', 'Oregon'], ['CA', 'California'],
+    ['NV', 'Nevada'], ['ID', 'Idaho'], ['UT', 'Utah'], ['AZ', 'Arizona'], ['MT', 'Montana'],
+    ['WY', 'Wyoming'], ['CO', 'Colorado'], ['NM', 'New Mexico'], ['ND', 'North Dakota'], ['SD', 'South Dakota'],
+    ['NE', 'Nebraska'], ['TX', 'Texas'], ['KS', 'Kansas'], ['OK', 'Oklahoma'], ['MN', 'Minnesota'],
+    ['IA', 'Iowa'], ['MO', 'Missouri'], ['AR', 'Arkansas'], ['LA', 'Louisiana'], ['WI', 'Wisconsin'],
+    ['MS', 'Mississippi'], ['IL', 'Illinois'], ['AL', 'Alabama'], ['TN', 'Tennessee'], ['IN', 'Indiana'],
+    ['KY', 'Kentucky'], ['MI', 'Michigan'], ['GA', 'Georgia'], ['OH', 'Ohio'], ['FL', 'Florida'],
+    ['SC', 'South Carolina'], ['WV', 'West Virginia'], ['NC', 'North Carolina'], ['VA', 'Virginia'],
+    ['PA', 'Pennsylvania'], ['DC', 'Washington, DC'], ['MD', 'Maryland'], ['DE', 'Delaware'], ['NY', 'New York'],
+    ['NJ', 'New Jersey'], ['CT', 'Connecticut'], ['VT', 'Vermont'], ['MA', 'Massachusetts'],
+    ['NH', 'New Hampshire'], ['RI', 'Rhode Island'], ['ME', 'Maine'],
+];
+const STATE_NAMES = Object.fromEntries(WEST_TO_EAST);
+
+// ["a", "b", "c"] → "a, b and c"
+export const joinNames = (names) =>
+    names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : (names[0] ?? '');
+
+// The parks visited in each state, west to east, newest trip first within a state.
+export function parksByState(entries, parks) {
+    const byState = new Map();
+    for (const id of new Set(entries.flatMap((t) => t.parks))) {
+        const { name, state } = parks[id];
+        if (!byState.has(state)) byState.set(state, []);
+        byState.get(state).push(name);
     }
-    const rank = (y) => (y === null ? -Infinity : y);
-    return [...visits.entries()]
-        .map(([id, years]) => {
-            const dated = years.filter((y) => y !== null);
-            return {
-                id,
-                name: parks[id]?.name ?? id,
-                state: parks[id]?.state ?? '',
-                firstYear: years.includes(null) || !dated.length ? null : Math.min(...dated),
-                visits: years.length,
-            };
-        })
-        .sort((a, b) => rank(a.firstYear) - rank(b.firstYear) || a.name.localeCompare(b.name));
+    return WEST_TO_EAST.filter(([code]) => byState.has(code)).map(([code, name]) => ({
+        code,
+        name,
+        parks: byState.get(code),
+    }));
+}
+
+// The line under a trip's name: the parks on a parks trip, otherwise the places
+// its name doesn't already give, otherwise the state.
+export function tripDetail(trip, parks) {
+    const isNews = (name) => !trip.name.includes(name);
+    const parkNames = trip.parks.map((id) => parks[id]?.name ?? id);
+    if (trip.kind === 'road-trip' || parkNames.filter(isNews).length > 1) return joinNames(parkNames);
+    const places = trip.places.map((p) => p.replace(/,\s*[A-Z]{2}$/, ''));
+    const news = [...new Set([...places, ...parkNames])].filter(isNews);
+    return joinNames(news.length ? news : trip.states.map((s) => STATE_NAMES[s] ?? s));
 }
 
 // Two-letter state code → Census FIPS id used by us-atlas.

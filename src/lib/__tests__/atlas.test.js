@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import data from '../../data/trips.json';
-import { atlasStats, earlierEntries, groupPins, matchesFilter, monthLabel, parkPassport, STATE_FIPS, tripsByYear } from '../atlas';
+import { atlasStats, earlierEntries, groupPins, matchesFilter, monthLabel, parksByState, STATE_FIPS, tripDetail, tripsByYear } from '../atlas';
 
 const { trips, parks } = data;
 const earlier = earlierEntries(data.earlier);
@@ -82,17 +82,26 @@ describe('atlas helpers', () => {
         expect(count('parks')).toBe(trips.filter((t) => t.parks.length).length);
     });
 
-    it('stamps each park once, in first-visit order, counting repeat visits', () => {
-        const passport = parkPassport(entries, parks);
-        expect(passport).toHaveLength(35);
-        expect(passport.slice(0, 5).map((p) => p.name)).toEqual([
-            'Bryce Canyon', 'Channel Islands', 'Grand Canyon', 'Yellowstone', 'Zion',
-        ]);
-        expect(passport.slice(0, 5).every((p) => p.firstYear === null)).toBe(true);
-        expect(passport[5].firstYear).toBe(2021);
-        expect(passport.find((p) => p.id === 'death-valley')).toMatchObject({ firstYear: 2023, visits: 2 });
-        // Chiricahua became a national park in Oct 2026; the 2022 trip went there as a monument.
-        expect(passport.find((p) => p.id === 'chiricahua')).toMatchObject({ firstYear: 2022, visits: 2 });
-        expect(passport.find((p) => p.id === 'big-bend')).toMatchObject({ firstYear: 2026, visits: 1 });
+    it('counts each park once, by state, from west to east', () => {
+        const states = parksByState(entries, parks);
+        expect(states.map((s) => s.code)).toEqual(['HI', 'AK', 'WA', 'OR', 'CA', 'UT', 'AZ', 'WY', 'CO', 'NM', 'TX', 'ME']);
+        expect(states.flatMap((s) => s.parks)).toHaveLength(35);
+        expect(states.find((s) => s.code === 'CA').parks).toHaveLength(8);
+    });
+
+    it('can place a park in any state', () => {
+        const everywhere = Object.fromEntries(Object.keys(STATE_FIPS).map((s) => [s, { name: s, state: s }]));
+        expect(parksByState([{ parks: Object.keys(everywhere) }], everywhere)).toHaveLength(51);
+    });
+
+    it('describes a trip without repeating its name', () => {
+        const detail = (id) => tripDetail(entries.find((t) => t.id === id), parks);
+        const byName = (name) => tripDetail(entries.find((t) => t.name === name), parks);
+        expect(detail('mesa-verde-2026')).toBe('Petrified Forest, Mesa Verde and Black Canyon of the Gunnison');
+        expect(byName('Joshua Tree')).toBe('California');
+        expect(byName('Acadia')).toBe('Bar Harbor');
+        expect(byName('Maui')).toBe('Lahaina, Road to Hana and Haleakalā');
+        expect(byName('Zion National Park')).toBe('Utah');
+        for (const t of entries) expect(tripDetail(t, parks), t.name).toBeTruthy();
     });
 });

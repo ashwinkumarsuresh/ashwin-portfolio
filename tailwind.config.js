@@ -7,18 +7,24 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Sketchbook palette. Contrast is measured on paper (WCAG AA needs 4.5:1).
-        paper: '#FAF7F0',   // background
-        ink: '#20221F',     // text, 14.98:1
-        rust: '#854324',    // single accent, 6.95:1 (re-verify if changed)
-        'ink-soft': '#54544e', // secondary text, 7.12:1
-        'rule-soft': '#d0cbbd',
+        // Business-day palette: each section takes its color from a time of day.
+        ink: '#241844',        // text, dark sections, bars
+        'ink-soft': '#5B5077', // secondary text on white
+        'rule-soft': '#D9D3E6',
+        sky: '#BFE3F2',        // morning
+        mist: '#E4F3FA',       // quiet button on white
+        sun: '#FFD84D',        // midday, highlight on ink
+        flame: '#F2682C',      // evening
+        plum: '#7A2E6B',       // overnight, accent on white
+        rose: '#F2A7B5',       // behind the guest check
+        lilac: '#C9BFE6',      // secondary text on ink
+        check: '#FFFDF2',      // guest check paper
+        pen: '#1D2B7A',        // handwriting on the check
+        stamp: '#B3201F',      // red print on the check
       },
       fontFamily: {
-        sans: ['"Helvetica Neue"', 'Arial', 'sans-serif'],
-        display: ['Fraunces', 'fraunces-fallback', 'Georgia', 'serif'],
-        serif: ['Newsreader', 'newsreader-fallback', 'Georgia', 'serif'],
-        mono: ['"JetBrains Mono"', 'ui-monospace', 'Menlo', 'monospace'],
+        sans: ['"Schibsted Grotesk"', 'schibsted-fallback', 'Arial', 'sans-serif'],
+        hand: ['"Reenie Beanie"', 'cursive'],
       },
     },
   },
