@@ -1,81 +1,120 @@
 import React, { useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
 import { featuredWork, moreWork } from '../data/profile';
-import ProjectArt from './ProjectArt';
+import { portalViews } from '../data/examples';
 import ProjectDialog from './ProjectDialog';
+import ViewTabs from './ViewTabs';
 
-// Illustrated projects, each opening an interactive case study, then the
-// rest of the work as a short typeset list.
-const FeaturedProject = ({ project, onOpen }) => (
-    <li
-        id={project.id === 'site-assistant' ? 'case-study' : undefined} // keeps old #case-study links working
-        className="group relative scroll-mt-20 border-t border-rule-soft py-7 grid gap-4 md:grid-cols-[22%_1fr] md:gap-[4%] md:items-center"
-    >
-        <div className="overflow-hidden">
-            <div className="transition-transform duration-500 motion-safe:group-hover:scale-[1.045]">
-                <ProjectArt id={project.id} />
+// The work, told as one business day: three projects with a case study each,
+// then the systems that run without anyone watching.
+const PortalExample = () => {
+    const [active, setActive] = useState(0);
+    const view = portalViews[active];
+    return (
+        <div className="bg-white p-5 md:p-8">
+            <ViewTabs
+                label="Portal views"
+                options={portalViews.map((v, i) => ({ id: i, label: v.label }))}
+                active={active}
+                onChange={setActive}
+            />
+            <div aria-live="polite" className="min-h-[168px]">
+                <h3 className="mt-[22px] font-bold text-[25px] leading-[1.15] tracking-[-0.025em]">{view.title}</h3>
+                <p className="mt-2.5">{view.text}</p>
             </div>
+            <p className="mt-3.5 text-[15px] text-ink-soft">Example with made-up data</p>
         </div>
-        <div className="grid grid-cols-[1fr_40px] lg:grid-cols-[1fr_1.06fr_40px] gap-x-[5%] gap-y-2.5 items-center">
-            <div>
-                <p className="font-sans text-[13px] font-medium text-rust mb-2">
-                    {project.category}
-                    {project.year && ` · ${project.year}`}
-                </p>
-                <h3 className="headline text-[29px] md:text-[clamp(1.75rem,2.35vw,2.3rem)]">
-                    {/* The button covers the whole row; the heading stays its name. */}
-                    <button
-                        type="button"
-                        onClick={onOpen}
-                        aria-haspopup="dialog"
-                        className="text-left tracking-[inherit] group-hover:underline underline-offset-[5px] decoration-1 after:absolute after:inset-0"
-                    >
-                        {project.title}
-                    </button>
-                </h3>
-            </div>
-            <p className="row-start-2 col-span-2 lg:row-start-1 lg:col-start-2 lg:col-span-1 text-[19px] leading-[1.4] text-ink-soft">
-                {project.summary}
-            </p>
-            <span
-                className="row-start-1 col-start-2 lg:col-start-3 w-10 h-10 grid place-items-center border border-rule-soft rounded-full group-hover:bg-ink group-hover:text-paper transition-colors"
-                aria-hidden="true"
-            >
-                <ArrowUpRight className="w-[18px] h-[18px]" strokeWidth={1.7} />
-            </span>
+    );
+};
+
+const RushChart = () => (
+    <figure>
+        <svg viewBox="0 0 560 300" role="img" aria-label="Forecast midday sales for one location, peaking at noon" className="w-full block">
+            <path className="fill-ink" d="M0 233 C50 218 95 180 140 141 S225 20 280 20 S375 36 420 66 S515 140 560 166 V300 H0Z" />
+            <path className="fill-flame" d="M0 277 C50 272 95 256 140 241 S230 200 280 200 S375 218 420 231 S515 247 560 252 V300 H0Z" />
+            <g fontWeight="700" fontSize="19" textAnchor="middle">
+                <text x="280" y="120" className="fill-white">All channels</text>
+                <text x="280" y="256" className="fill-ink">Pickup</text>
+            </g>
+        </svg>
+        <div aria-hidden="true" className="flex justify-between pt-2 text-base font-semibold">
+            <span>10 am</span>
+            <span>noon</span>
+            <span>2 pm</span>
         </div>
-    </li>
+        <figcaption className="mt-1 text-[15px]">Sales by hour for one location, with made-up data</figcaption>
+    </figure>
 );
+
+const SalesLift = () => (
+    <p className="font-bold text-[clamp(22px,2vw,28px)] leading-[1.15] tracking-[-0.02em]">
+        <span className="block mb-3 font-black text-[clamp(96px,15vw,216px)] leading-[0.9] tracking-[-0.03em] whitespace-nowrap">
+            1–2%
+        </span>
+        more sales, sitewide
+    </p>
+);
+
+const SCENES = {
+    'gm-portal': { color: 'bg-sky', link: 'See how the portal works', Visual: PortalExample },
+    'demand-forecasting': { color: 'bg-sun', link: 'See the forecast up close', Visual: RushChart, visualFirst: true },
+    'menu-recommendations': { color: 'bg-flame', link: 'Try the recommender', Visual: SalesLift },
+};
+
+const Scene = ({ project, onOpen }) => {
+    const { color, link, Visual, visualFirst } = SCENES[project.id];
+    return (
+        <section aria-labelledby={`${project.id}-title`} className={color}>
+            <div
+                className={`wrap section-pad flex flex-col lg:items-center gap-x-[72px] gap-y-8 ${
+                    visualFirst ? 'lg:flex-row-reverse' : 'lg:flex-row'
+                }`}
+            >
+                <div className={`lg:flex-1 min-w-0 ${color === 'bg-flame' ? 'font-medium' : ''}`}>
+                    <p className="mb-2.5 text-xl font-semibold">{project.moment}</p>
+                    <h2 id={`${project.id}-title`} className="headline">{project.headline}</h2>
+                    <p className="mt-5 max-w-[38em]">
+                        <strong className="font-bold">{project.title}.</strong> {project.summary}
+                    </p>
+                    <button type="button" onClick={onOpen} aria-haspopup="dialog" className="link mt-3 py-2.5 text-left">
+                        {link}
+                    </button>
+                </div>
+                <div className="lg:flex-[1.15] min-w-0">
+                    <Visual />
+                </div>
+            </div>
+        </section>
+    );
+};
 
 const SelectedWork = () => {
     const [open, setOpen] = useState(null);
 
     return (
-        <section id="projects" className="wrap scroll-mt-16">
-            <div className="border-t-[3px] border-double border-ink pt-8 pb-12 md:pb-16">
-                <div className="flex items-baseline justify-between mb-5">
-                    <h2 className="headline text-[36px] md:text-[41px]">Selected work</h2>
-                    <p className="hidden md:block font-sans text-sm text-ink-soft">Four interactive case studies</p>
-                </div>
-                <ul className="border-b border-rule-soft">
-                    {featuredWork.map((p) => (
-                        <FeaturedProject key={p.id} project={p} onOpen={() => setOpen(p)} />
-                    ))}
-                </ul>
+        <div id="projects">
+            {featuredWork
+                .filter((p) => SCENES[p.id])
+                .map((p) => (
+                    <Scene key={p.id} project={p} onOpen={() => setOpen(p)} />
+                ))}
 
-                <h3 className="headline text-[27px] mt-12 mb-5">More work</h3>
-                <ul className="grid md:grid-cols-2 gap-x-[6%]">
-                    {moreWork.map((w) => (
-                        <li key={w.title} className="border-t border-rule-soft py-5">
-                            <h4 className="font-display font-medium text-xl tracking-tight">{w.title}</h4>
-                            <p className="text-[17px] leading-normal text-ink-soft mt-1.5">{w.body}</p>
-                            <p className="font-sans text-[13px] font-medium text-rust mt-2.5">{w.metric}</p>
-                        </li>
-                    ))}
-                </ul>
-            </div>
+            <section aria-labelledby="overnight-title" className="bg-plum text-white">
+                <div className="wrap section-pad">
+                    <p className="mb-2.5 text-xl font-semibold">Overnight</p>
+                    <h2 id="overnight-title" className="headline max-w-[15em]">Let the routine work run itself</h2>
+                    <ul className="mt-[34px] grid sm:grid-cols-2 lg:grid-cols-4 gap-x-10 gap-y-[26px]">
+                        {moreWork.map((w) => (
+                            <li key={w.title}>
+                                <h3 className="font-bold text-[22px] leading-[1.2] tracking-[-0.02em]">{w.title}</h3>
+                                <p className="mt-1.5">{w.summary}</p>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </section>
+
             {open && <ProjectDialog project={open} onClose={() => setOpen(null)} />}
-        </section>
+        </div>
     );
 };
 

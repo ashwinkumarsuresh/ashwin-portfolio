@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { buildSystemInstruction, toChatHistory } from '../assistant';
-import { dineBrands, earlierExperience, featuredWork, moreWork } from '../../data/profile';
+import { dineBrands, earlierExperience, featuredWork, moreWork, numbers, softwareSavings } from '../../data/profile';
 
 // The Firebase SDK is never reached by these pure helpers.
 vi.mock('../firebase', () => ({ getFirebaseApp: vi.fn() }));
@@ -12,6 +12,8 @@ describe('buildSystemInstruction', () => {
         for (const e of earlierExperience) expect(prompt).toContain(e.company);
         for (const w of featuredWork) expect(prompt).toContain(w.story);
         for (const w of moreWork) expect(prompt).toContain(w.metric);
+        for (const n of numbers) expect(prompt).toContain(n.text);
+        expect(prompt).toContain(`off the software bill so far: ${softwareSavings}`);
         expect(prompt).not.toMatch(/undefined|\[object/);
         expect(prompt).toMatch(/ONLY the facts below/);
     });

@@ -5,11 +5,11 @@ import React from 'react';
 // it in step with that file.
 const Box = ({ x, y, w, h = 62, title, note, accent }) => (
     <g>
-        <rect x={x} y={y} width={w} height={h} fill="#fffdf8" stroke={accent ? '#854324' : '#20221F'} strokeWidth="1.5" />
-        <text x={x + w / 2} y={y + 26} textAnchor="middle" fontSize="18" className="font-display" fontWeight="550">
+        <rect x={x} y={y} width={w} height={h} fill="#FFFFFF" stroke={accent ? '#7A2E6B' : '#241844'} strokeWidth="1.5" />
+        <text x={x + w / 2} y={y + 26} textAnchor="middle" fontSize="18" fontWeight="700">
             {title}
         </text>
-        <text x={x + w / 2} y={y + 47} textAnchor="middle" fontSize="14.5" className="font-serif" fill="#54544e">
+        <text x={x + w / 2} y={y + 47} textAnchor="middle" fontSize="14.5" fill="#5B5077">
             {note}
         </text>
     </g>
@@ -21,18 +21,18 @@ export const CurrentArchitecture = () => (
         role="img"
         aria-label="How the assistant works today: a visitor's question goes from this page, along with the site's own facts, through Firebase App Check to Gemini via Firebase AI Logic. There is no separate backend."
         className="w-full h-auto block"
-        fill="#20221F"
+        fill="#241844"
     >
         <defs>
             <marker id="twin-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-                <path d="M1 1l8 4-8 4" fill="none" stroke="#20221F" strokeWidth="1.5" />
+                <path d="M1 1l8 4-8 4" fill="none" stroke="#241844" strokeWidth="1.5" />
             </marker>
         </defs>
-        <rect x="316" y="20" width="238" height="266" fill="none" stroke="#ab9470" strokeDasharray="2 5" />
-        <text x="435" y="45" textAnchor="middle" fontSize="15" className="font-serif italic" fill="#854324">
+        <rect x="316" y="20" width="238" height="266" fill="none" stroke="#7A2E6B" strokeDasharray="2 5" />
+        <text x="435" y="45" textAnchor="middle" fontSize="15" fontWeight="600" fill="#7A2E6B">
             Google Cloud and Firebase
         </text>
-        <g fill="none" stroke="#20221F" strokeWidth="1.5" markerEnd="url(#twin-arrow)">
+        <g fill="none" stroke="#241844" strokeWidth="1.5" markerEnd="url(#twin-arrow)">
             <path d="M92 111h24" />
             <path d="M290 111h44" />
             <path d="M434 142v54" />

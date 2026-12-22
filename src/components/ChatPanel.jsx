@@ -120,22 +120,22 @@ const ChatPanel = ({ isOpen, onClose }) => {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 20, scale: 0.97 }}
                     transition={{ duration: 0.2 }}
-                    className="mb-4 w-[400px] h-[600px] max-w-[calc(100vw-2rem)] max-h-[calc(100vh-8rem)] bg-paper border border-ink shadow-[4px_4px_0_#d0cbbd] flex flex-col overflow-hidden"
+                    className="mb-4 w-[400px] h-[600px] max-w-[calc(100vw-2rem)] max-h-[calc(100vh-8rem)] bg-white text-ink border-2 border-ink flex flex-col overflow-hidden"
                 >
                     {/* Header */}
-                    <div className="p-4 flex items-center justify-between border-b border-ink bg-paper">
+                    <div className="p-4 flex items-center justify-between bg-ink text-white">
                         <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 border border-ink flex items-center justify-center">
-                                <MessageCircle className="w-4 h-4 text-rust" />
+                            <div className="w-10 h-10 bg-sun text-ink flex items-center justify-center">
+                                <MessageCircle className="w-5 h-5" />
                             </div>
                             <div>
-                                <h3 className="font-display font-semibold text-[15px]">Ashwin&rsquo;s AI Assistant</h3>
-                                <p className="font-sans text-xs text-ink-soft">Answers from this site’s own facts</p>
+                                <h3 className="font-bold text-[17px] leading-tight">Ashwin&rsquo;s AI Assistant</h3>
+                                <p className="text-sm text-lilac">Answers from this site’s own facts</p>
                             </div>
                         </div>
                         <button
                             onClick={onClose}
-                            className="text-ink-soft hover:text-ink transition-colors"
+                            className="p-2 -mr-2 text-white hover:text-sun transition-colors"
                             aria-label="Close chat"
                         >
                             <X className="w-5 h-5" />
@@ -153,15 +153,15 @@ const ChatPanel = ({ isOpen, onClose }) => {
                                 className={`flex ${message.sender === 'user' ? 'justify-end' : 'justify-start'}`}
                             >
                                 <div
-                                    className={`max-w-[85%] px-3.5 py-2 text-sm border ${message.sender === 'user'
-                                        ? 'bg-ink text-paper border-ink'
+                                    className={`max-w-[85%] px-3.5 py-2 text-base ${message.sender === 'user'
+                                        ? 'bg-ink text-white'
                                         : message.isError
-                                            ? 'bg-paper text-rust border-rust'
-                                            : 'bg-white text-ink border-rule-soft'
+                                            ? 'bg-rose text-ink'
+                                            : 'bg-mist text-ink'
                                         }`}
                                 >
                                     {message.sender === 'bot' ? (
-                                        <div className="prose prose-sm max-w-none prose-p:my-1 prose-ul:my-1 prose-li:my-0 prose-strong:text-rust text-ink">
+                                        <div className="prose prose-sm max-w-none prose-p:my-1 prose-ul:my-1 prose-li:my-0 text-ink">
                                             <ReactMarkdown>{message.text}</ReactMarkdown>
                                         </div>
                                     ) : (
@@ -173,9 +173,9 @@ const ChatPanel = ({ isOpen, onClose }) => {
 
                         {isLoading && (
                             <div className="flex justify-start">
-                                <div className="bg-white border border-rule-soft text-ink-soft px-3.5 py-2 flex items-center gap-2">
+                                <div className="bg-mist text-ink px-3.5 py-2 flex items-center gap-2">
                                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                    <span className="font-sans text-[13px]">Thinking…</span>
+                                    <span className="text-base">Thinking…</span>
                                 </div>
                             </div>
                         )}
@@ -184,7 +184,7 @@ const ChatPanel = ({ isOpen, onClose }) => {
                     </div>
 
                     {/* Input */}
-                    <div className="p-3 border-t border-ink bg-paper">
+                    <div className="p-3 border-t-2 border-ink">
                         <div className="flex gap-2">
                             <input
                                 type="text"
@@ -192,14 +192,14 @@ const ChatPanel = ({ isOpen, onClose }) => {
                                 onChange={(e) => setInputMessage(e.target.value)}
                                 onKeyPress={handleKeyPress}
                                 placeholder="Ask about the work above…"
-                                className="flex-1 bg-white border border-rule-soft text-ink px-3.5 py-2 text-sm focus:outline-none focus:border-rust"
+                                className="flex-1 min-w-0 bg-white border-2 border-rule-soft text-ink px-3.5 py-2 text-base focus:outline-none focus:border-ink"
                                 disabled={isLoading}
                             />
                             <button
                                 onClick={() => sendMessage()}
                                 disabled={isLoading || !inputMessage.trim()}
                                 aria-label="Send message"
-                                className="border border-ink px-3 hover:bg-ink hover:text-paper transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                                className="bg-sun px-3.5 hover:bg-ink hover:text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                                 <Send className="w-4 h-4" />
                             </button>

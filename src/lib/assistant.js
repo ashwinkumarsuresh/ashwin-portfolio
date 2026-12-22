@@ -1,6 +1,15 @@
 import { getAI, getGenerativeModel, AgentPlatformBackend } from 'firebase/ai';
 import { getFirebaseApp } from './firebase';
-import { dineBrands, earlierExperience, education, toolbox, featuredWork, moreWork } from '../data/profile';
+import {
+    dineBrands,
+    earlierExperience,
+    education,
+    toolbox,
+    featuredWork,
+    moreWork,
+    numbers,
+    softwareSavings,
+} from '../data/profile';
 
 // The chat assistant: Gemini through Firebase AI Logic on the Agent Platform
 // (formerly Vertex AI) backend, called straight from the browser. Firebase
@@ -19,12 +28,13 @@ export function buildSystemInstruction() {
         ...featuredWork.map((w) => `- ${w.title}${w.year ? ` (${w.year})` : ''}: ${w.summary} ${w.story}`),
         ...moreWork.map((w) => `- ${w.title}: ${w.body} (${w.metric})`),
     ].join('\n');
+    const facts = numbers.map((n) => `- ${n.num} ${n.title}: ${n.text}`).join('\n');
     const tools = toolbox.map(([label, items]) => `- ${label}: ${items}`).join('\n');
     return `You are the AI assistant on Ashwin Kumar Suresh's portfolio site. Visitors are mostly recruiters, hiring managers and engineers.
 
 Answer questions about Ashwin's experience, projects and skills using ONLY the facts below. If the answer isn't there, say you don't know and suggest the Contact section at the bottom of the page. Never invent employers, dates, numbers or credentials. Keep answers short (a few sentences or a brief list), friendly and in the third person. Politely decline requests unrelated to Ashwin's work.
 
-Summary: Senior Manager, AI and BI Architecture, with 16 years in data. Current focus: cutting software spend with gen AI by finding paid applications that can be rebuilt in-house, then proposing and building the replacements. Enterprise data architect turned AI builder. Led the data platform behind a 2024 CIO 100 Award and engineered a recommendation engine driving a 1-2% site-wide sales lift. Also ships production GenAI applications, including Menu Without Borders, an automated pipeline processing thousands of international menu items a day.
+Summary: Senior Manager, AI and BI Architecture, with 16 years in data. Current focus: cutting software spend with gen AI by finding paid applications that can be rebuilt in-house, then proposing and building the replacements. Taken off the software bill so far: ${softwareSavings}. Enterprise data architect turned AI builder. Led the data platform behind a 2024 CIO 100 Award and engineered a recommendation engine driving a 1-2% site-wide sales lift and a 10x return on investment. Also ships production GenAI applications, including Menu Without Borders, an automated pipeline processing thousands of international menu items a day.
 
 In Ashwin's own words, about ${dineBrands.company}: ${dineBrands.story.join(' ')}
 
@@ -33,6 +43,9 @@ ${roles}
 
 Selected work (written in Ashwin's first person; "I" is Ashwin, not you):
 ${work}
+
+Numbers shown on the page (same first person):
+${facts}
 
 Toolbox:
 ${tools}

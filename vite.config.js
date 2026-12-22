@@ -29,7 +29,7 @@ function atlasLinkPreview() {
       const title = 'Travel atlas — Ashwin Kumar Suresh'
       const description =
         `${s.trips} trips since ${s.firstYear}, ${s.parks} national parks and ${s.states} states, ` +
-        'on one map. A family travel log with routes, a timeline and a parks passport.'
+        'on one map. A family travel log with routes, parks by state and every trip.'
       const url = `${SITE}/atlas`
       const image = `${SITE}/assets/og-atlas.png`
 
