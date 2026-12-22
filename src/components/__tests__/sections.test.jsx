@@ -1,7 +1,8 @@
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { openCaseStudy } from '../../lib/navigation';
 import Hero from '../Hero';
 import SelectedWork from '../SelectedWork';
 import Navbar from '../Navbar';
@@ -85,6 +86,36 @@ describe('SelectedWork', () => {
         await user.click(screen.getByRole('button', { name: 'Pickup' }));
         expect(screen.getByRole('button', { name: 'Pickup' })).toHaveAttribute('aria-pressed', 'true');
         expect(screen.getByText(/Peak at 12 pm · \$480/)).toBeInTheDocument();
+    });
+});
+
+describe('opening a case study from elsewhere', () => {
+    const page = (
+        <>
+            <SelectedWork />
+            <Footer />
+        </>
+    );
+
+    it('the section that owns the project shows it', () => {
+        render(page);
+        act(() => openCaseStudy('gm-portal'));
+        expect(screen.getByRole('dialog', { name: 'AI-first manager portal' })).toBeInTheDocument();
+    });
+
+    it('works for the assistant’s own case study and ignores unknown ids', () => {
+        render(page);
+        act(() => openCaseStudy('nope'));
+        expect(screen.queryByRole('dialog')).toBeNull();
+        act(() => openCaseStudy('site-assistant'));
+        expect(screen.getByRole('dialog', { name: 'The assistant on this site' })).toBeInTheDocument();
+    });
+
+    it('a /#project link opens it on load', () => {
+        window.location.hash = '#demand-forecasting';
+        render(page);
+        expect(screen.getByRole('dialog', { name: 'Demand forecasting' })).toBeInTheDocument();
+        window.location.hash = '';
     });
 });
 

@@ -1,6 +1,11 @@
 // Site content shared by the page sections and the chat assistant, so the
 // assistant answers from exactly what the page says.
 
+export const contact = {
+    email: 'vinomashwin@gmail.com',
+    resume: '/Ashwin-Suresh-Resume.pdf',
+};
+
 // What rebuilding paid applications in-house has taken off the software bill.
 export const softwareSavings = '$4 million';
 
